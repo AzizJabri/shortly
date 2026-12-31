@@ -1,0 +1,12 @@
+<app-modal [heading]="heading" (closed)="cancelled.emit()">
+  <p class="break-words">{{ message }}</p>
+  <div class="modal-action">
+    <button type="button" class="btn" (click)="cancelled.emit()">Cancel</button>
+    <button type="button" class="btn btn-error" [disabled]="busy" (click)="confirmed.emit()">
+      @if (busy) {
+        <span class="loading loading-spinner"></span>
+      }
+      {{ confirmLabel }}
+    </button>
+  </div>
+</app-modal>

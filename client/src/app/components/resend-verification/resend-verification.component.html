@@ -1,0 +1,25 @@
+<form (submit)="onSubmit($event)" novalidate>
+  <label class="label" for="resend-email">
+    <span class="text-white">Resend the verification email to</span>
+  </label>
+  <div class="flex flex-col sm:flex-row gap-2">
+    <input id="resend-email" type="email" autocomplete="email" placeholder="name@example.com" [formControl]="email"
+      class="input input-bordered w-full" [class.input-error]="submitted && email.invalid"
+      [attr.aria-invalid]="submitted && email.invalid" aria-describedby="resend-email-error" />
+    <button type="submit" class="btn btn-primary" [disabled]="loading">
+      @if (loading) {
+        <span class="loading loading-spinner"></span>
+      }
+      Resend
+    </button>
+  </div>
+  <app-field-error id="resend-email-error" label="Email" [control]="email" [show]="submitted" />
+  <div role="status">
+    @if (message) {
+      <p class="text-success mt-2">{{ message }}</p>
+    }
+    @if (error) {
+      <p class="text-error mt-2">{{ error }}</p>
+    }
+  </div>
+</form>
