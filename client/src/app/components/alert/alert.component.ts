@@ -1,102 +1,70 @@
-import { Component, OnInit, OnDestroy, Input } from '@angular/core';
-import { Router, NavigationStart } from '@angular/router';
-import { Subscription } from 'rxjs';
-import { AlertService } from '../../services/alert.service';
+import { Component, inject, Input, OnInit, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationStart, Router } from '@angular/router';
+import { filter } from 'rxjs';
 import { Alert, AlertType } from '../../models/alert';
+import { AlertService } from '../../services/alert.service';
 
+const AUTO_CLOSE_MS = 5000;
+const FADE_MS = 250;
 
 @Component({
   selector: 'app-alert',
   standalone: true,
-  imports: [],
   templateUrl: './alert.component.html',
   styleUrl: './alert.component.scss'
 })
-export class AlertComponent implements OnInit, OnDestroy {
+export class AlertComponent implements OnInit {
   @Input() id = 'default-alert';
-  @Input() fade = true;
 
   alerts: Alert[] = [];
-  alertSubscription!: Subscription;
-  routeSubscription!: Subscription;
 
-  constructor(private router: Router, private alertService: AlertService) { }
+  private readonly destroyRef = inject(DestroyRef);
 
-  ngOnInit() {
-      // subscribe to new alert notifications
-      this.alertSubscription = this.alertService.onAlert(this.id)
-          .subscribe(alert => {
-              // clear alerts when an empty alert is received
-              if (!alert.message) {
-                  // filter out alerts without 'keepAfterRouteChange' flag
-                  this.alerts = this.alerts.filter(x => x.keepAfterRouteChange);
+  constructor(private router: Router, private alertService: AlertService) {}
 
-                  // remove 'keepAfterRouteChange' flag on the rest
-                  this.alerts.forEach(x => delete x.keepAfterRouteChange);
-                  return;
-              }
+  ngOnInit(): void {
+    this.alertService
+      .onAlert(this.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(alert => (alert.message ? this.add(alert) : this.clear()));
 
-              // add alert to array
-              this.alerts.push(alert);
-
-              // auto close alert if required
-              if (alert.autoClose) {
-                  setTimeout(() => this.removeAlert(alert), 3000);
-              }
-         });
-
-      // clear alerts on location change
-      this.routeSubscription = this.router.events.subscribe(event => {
-          if (event instanceof NavigationStart) {
-              this.alertService.clear(this.id);
-          }
-      });
+    this.router.events
+      .pipe(filter(event => event instanceof NavigationStart), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.clear());
   }
 
-  ngOnDestroy() {
-      // unsubscribe to avoid memory leaks
-      this.alertSubscription.unsubscribe();
-      this.routeSubscription.unsubscribe();
+  removeAlert(alert: Alert): void {
+    alert.fade = true;
+    setTimeout(() => (this.alerts = this.alerts.filter(x => x !== alert)), FADE_MS);
   }
 
-  removeAlert(alert: Alert) {
-      // check if already removed to prevent error on auto close
-      if (!this.alerts.includes(alert)) return;
-
-      if (this.fade) {
-          // fade out alert
-          alert.fade = true;
-
-          // remove alert after faded out
-          setTimeout(() => {
-              this.alerts = this.alerts.filter(x => x !== alert);
-          }, 250);
-      } else {
-          // remove alert
-          this.alerts = this.alerts.filter(x => x !== alert);
-      }
+  cssClass(alert: Alert): string {
+    const typeClass = {
+      [AlertType.Success]: 'alert-success',
+      [AlertType.Error]: 'alert-error',
+      [AlertType.Info]: 'alert-info',
+      [AlertType.Warning]: 'alert-warning'
+    }[alert.type ?? AlertType.Info];
+    return `alert z-50 transition-opacity ${typeClass} ${alert.fade ? 'opacity-0' : ''}`;
   }
 
-  cssClass(alert: Alert) {
-      if (!alert) return;
+  private add(alert: Alert): void {
+    // Several requests failing for the same reason only need one message.
+    const shown = this.alerts.find(x => !x.fade && x.type === alert.type && x.message === alert.message);
+    if (shown) {
+      shown.keepAfterRouteChange ||= alert.keepAfterRouteChange;
+      return;
+    }
+    this.alerts.push(alert);
+    if (alert.autoClose) {
+      setTimeout(() => this.removeAlert(alert), AUTO_CLOSE_MS);
+    }
+  }
 
-      const classes = ['alert', 'z-50'];
-              
-      const alertTypeClass = {
-          [AlertType.Success]: 'alert-success',
-          [AlertType.Error]: 'alert-error',
-          [AlertType.Info]: 'alert-info',
-          [AlertType.Warning]: 'alert-warning'
-      }
-
-      if (alert.type !== undefined) {
-          classes.push(alertTypeClass[alert.type]);
-      }
-
-      if (alert.fade) {
-          classes.push('fade');
-      }
-
-      return classes.join(' ');
+  /** Alerts flagged with keepAfterRouteChange survive one navigation. */
+  private clear(): void {
+    this.alerts = this.alerts.filter(alert => alert.keepAfterRouteChange);
+    this.alerts.forEach(alert => (alert.keepAfterRouteChange = false));
   }
 }

@@ -1,44 +1,39 @@
 import { Injectable } from '@angular/core';
-import { Observable, Subject } from 'rxjs';
-import { filter } from 'rxjs/operators';
+import { filter, Observable, Subject } from 'rxjs';
+import { Alert, AlertOptions, AlertType } from '../models/alert';
 
-import { Alert, AlertType, AlertOptions } from '../models/alert';
-
+/** Alerts close by themselves unless `autoClose: false` is passed. */
 @Injectable({ providedIn: 'root' })
 export class AlertService {
-    private subject = new Subject<Alert>();
-    private defaultId = 'default-alert';
+  private readonly subject = new Subject<Alert>();
+  private readonly defaultId = 'default-alert';
 
-    // enable subscribing to alerts observable
-    onAlert(id = this.defaultId): Observable<Alert> {
-        return this.subject.asObservable().pipe(filter(x => x && x.id === id));
-    }
+  onAlert(id = this.defaultId): Observable<Alert> {
+    return this.subject.pipe(filter(alert => alert.id === id));
+  }
 
-    // convenience methods
-    success(message: string, options?: AlertOptions) {
-        this.alert(new Alert({ ...options, type: AlertType.Success, message }));
-    }
+  success(message: string, options?: AlertOptions) {
+    this.alert(AlertType.Success, message, options);
+  }
 
-    error(message: string, options?: AlertOptions) {
-        this.alert(new Alert({ ...options, type: AlertType.Error, message }));
-    }
+  error(message: string, options?: AlertOptions) {
+    this.alert(AlertType.Error, message, options);
+  }
 
-    info(message: string, options?: AlertOptions) {
-        this.alert(new Alert({ ...options, type: AlertType.Info, message }));
-    }
+  info(message: string, options?: AlertOptions) {
+    this.alert(AlertType.Info, message, options);
+  }
 
-    warn(message: string, options?: AlertOptions) {
-        this.alert(new Alert({ ...options, type: AlertType.Warning, message }));
-    }
+  warn(message: string, options?: AlertOptions) {
+    this.alert(AlertType.Warning, message, options);
+  }
 
-    // main alert method    
-    alert(alert: Alert) {
-        alert.id = alert.id || this.defaultId;
-        this.subject.next(alert);
-    }
+  /** An alert without a message tells the component to clear its list. */
+  clear(id = this.defaultId) {
+    this.subject.next({ id });
+  }
 
-    // clear alerts
-    clear(id = this.defaultId) {
-        this.subject.next(new Alert({ id }));
-    }
+  private alert(type: AlertType, message: string, options?: AlertOptions) {
+    this.subject.next({ id: this.defaultId, autoClose: true, ...options, type, message });
+  }
 }
