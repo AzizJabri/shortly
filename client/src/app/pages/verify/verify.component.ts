@@ -3,12 +3,12 @@ import { AuthService } from '../../services/auth.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { first } from 'rxjs';
 import { AlertService } from '../../services/alert.service';
-import { CommonModule } from '@angular/common';
+
 
 @Component({
   selector: 'app-verify',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './verify.component.html',
   styleUrls: ['./verify.component.scss']
 })

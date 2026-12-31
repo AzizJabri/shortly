@@ -1,12 +1,12 @@
 import { Component, Input } from '@angular/core';
 import { AnonymousLink } from '../../models/anonymous-link';
-import { CommonModule } from '@angular/common';
+
 import { environment } from '../../../environment/environment';
 
 @Component({
   selector: 'app-anonymous-link',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './anonymous-link.component.html',
   styleUrl: './anonymous-link.component.scss'
 })

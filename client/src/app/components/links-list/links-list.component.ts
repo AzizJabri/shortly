@@ -2,14 +2,14 @@ import { Component } from '@angular/core';
 import { LinkService } from '../../services/link.service';
 import { Link } from '../../models/link';
 import { AlertService } from '../../services/alert.service';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import { environment } from '../../../environment/environment';
 
 @Component({
   selector: 'app-links-list',
   standalone: true,
-  imports: [CommonModule,FormsModule],
+  imports: [FormsModule],
   templateUrl: './links-list.component.html',
   styleUrl: './links-list.component.scss'
 })

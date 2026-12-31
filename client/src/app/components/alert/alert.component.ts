@@ -3,12 +3,12 @@ import { Router, NavigationStart } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AlertService } from '../../services/alert.service';
 import { Alert, AlertType } from '../../models/alert';
-import { CommonModule } from '@angular/common';
+
 
 @Component({
   selector: 'app-alert',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './alert.component.html',
   styleUrl: './alert.component.scss'
 })

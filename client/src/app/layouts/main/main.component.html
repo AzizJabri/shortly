@@ -1,13 +1,17 @@
 <main class="main min-h-screen max-w-7xl mx-auto">
-    <div *ngIf="!this.isLoading">
-        <app-navbar></app-navbar>
-        <router-outlet />
+  @if (!this.isLoading) {
+    <div>
+      <app-navbar></app-navbar>
+      <router-outlet />
     </div>
-    <div *ngIf="this.isLoading">
-        <div class="flex items-center justify-center h-screen flex-col">
-            <span class="loading loading-ring loading-lg pb-4"></span>
-            <p class="text-gray-500">{{text}}</p>
-        </div>
+  }
+  @if (this.isLoading) {
+    <div>
+      <div class="flex items-center justify-center h-screen flex-col">
+        <span class="loading loading-ring loading-lg pb-4"></span>
+        <p class="text-gray-500">{{text}}</p>
+      </div>
     </div>
+  }
 </main>
 <app-footer></app-footer>
