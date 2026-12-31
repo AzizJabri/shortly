@@ -1,66 +1,60 @@
-import { CommonModule, NgOptimizedImage } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
-import { AnonymousLinkService } from '../../services/anonymous-link.service';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AlertService } from '../../services/alert.service';
-import { Link } from '../../models/link';
-import { AnonymousLink } from '../../models/anonymous-link';
+import { NgOptimizedImage } from '@angular/common';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 import { AnonymousLinkComponent } from '../../components/anonymous-link/anonymous-link.component';
+import { FieldErrorComponent } from '../../components/field-error/field-error.component';
+import { errorMessage } from '../../helpers/error-message';
+import { httpUrl, notBlank } from '../../helpers/validators';
+import { AnonymousLink } from '../../models/anonymous-link';
+import { AlertService } from '../../services/alert.service';
+import { AnonymousLinkService } from '../../services/anonymous-link.service';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [NgOptimizedImage, FormsModule, ReactiveFormsModule, CommonModule, AnonymousLinkComponent],
+  imports: [NgOptimizedImage, ReactiveFormsModule, RouterLink, AnonymousLinkComponent, FieldErrorComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
 })
-export class HomeComponent implements OnInit {
-  form!: FormGroup;
+export class HomeComponent {
+  readonly form = inject(NonNullableFormBuilder).group({
+    long_url: ['', [notBlank, httpUrl]]
+  });
   loading = false;
   submitted = false;
   links: AnonymousLink[] = [];
-  constructor(private anonymousLinkService : AnonymousLinkService, private formBuilder: FormBuilder, private alertService : AlertService) { 
-    this.anonymousLinkService.getAnonymousLinks().subscribe({
-      next: (links) => {
-        this.links = links.links;
-      },
-      error: error => {
-        this.alertService.error(error.error);
-        setTimeout(() => {
-            this.alertService.clear();
-        }, 3000); 
-      }
-    });
+
+  private readonly destroyRef = inject(DestroyRef);
+
+  constructor(private anonymousLinkService: AnonymousLinkService, private alertService: AlertService) {
+    this.anonymousLinkService
+      .getAnonymousLinks()
+      .pipe(takeUntilDestroyed())
+      .subscribe({
+        next: response => (this.links = response.links),
+        error: (error: unknown) => this.alertService.error(errorMessage(error))
+      });
   }
 
-  ngOnInit() {
-    this.form = this.formBuilder.group({
-        long_url : ['', Validators.compose([Validators.required, Validators.pattern('https?://.+')])]
-    });
-  }
-
-  get f() { return this.form.controls; }
-
-  onSubmit() {
+  onSubmit(): void {
     this.submitted = true;
-    this.alertService.clear();
-    if (this.form.invalid) {
-        return;
+    if (this.form.invalid || this.loading) {
+      return;
     }
     this.loading = true;
-    this.anonymousLinkService.createAnonymousLink(this.f['long_url'].value)
-        .subscribe({
-            next: ({link}) => {
-                this.loading = false;
-                this.links.push(link);
-            },
-            error: error => {
-              this.alertService.error(error.error.message);
-              this.loading = false;
-              setTimeout(() => {
-                  this.alertService.clear();
-              }, 3000); 
-            }
-        });
+    this.anonymousLinkService
+      .createAnonymousLink(this.form.getRawValue().long_url.trim())
+      .pipe(finalize(() => (this.loading = false)), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ link }) => {
+          this.links = [...this.links, link];
+          this.submitted = false;
+          this.form.reset();
+        },
+        error: (error: unknown) => this.alertService.error(errorMessage(error))
+      });
   }
 }

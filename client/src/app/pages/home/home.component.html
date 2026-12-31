@@ -3,10 +3,10 @@
     <div class="lg:w-1/2 lg:pr-12">
       <h1 class="text-5xl lg:text-7xl font-bold mb-4 text-white">More than shorter links</h1>
       <p class="text-lg mb-6 md:mb-10">Build your brand's recognition and get detailed insights on how your links are performing</p>
-      <a href="/auth/register" class="btn btn-primary rounded-full btn-wide text-white">Get Started</a>
+      <a routerLink="/auth/register" class="btn btn-primary rounded-full btn-wide text-white">Get Started</a>
     </div>
     <div class="lg:w-1/2 mb-8 lg:mb-0">
-      <img  ngSrc="../../../assets/hero.svg" alt="Placeholder Image" class="w-full h-auto" width="300" height="300" priority>
+      <img ngSrc="assets/hero.svg" alt="" class="w-full h-auto" width="300" height="300" priority>
     </div>
   </div>
 </section>
@@ -14,20 +14,14 @@
 
 <section class="bg-base-200 md:py-12 py-6 rounded-xl mx-5 md:mx-10 mb-5">
   <div class="container mx-auto md:px-12 px-4">
-    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col lg:flex-row lg:items-center">
-      <input type="text" formControlName="long_url" [ngClass]="{ 'input-error': submitted && f['long_url'].errors }" placeholder="Shorten your link here..." class="input input-bordered w-full lg:w-4/5 lg:mr-4 mb-4 lg:mb-0 text-xl" >
-      @if (submitted && f['long_url'].errors) {
-        <div class="text-error mt-1">
-          @if (f['long_url'].errors['required']) {
-            <span>The URL is required</span>
-          }
-          @if (f['long_url'].errors['pattern']) {
-            <span>Invalid URL</span>
-          }
-        </div>
-      }
-      <button class="btn btn-primary text-white w-full lg:w-1/5"
-        [disabled]="loading">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col lg:flex-row lg:items-start" novalidate>
+      <div class="w-full lg:w-4/5 lg:mr-4 mb-4 lg:mb-0">
+        <input type="url" formControlName="long_url" aria-label="Link to shorten" aria-describedby="long_url-error"
+          [class.input-error]="submitted && form.controls.long_url.invalid" [attr.aria-invalid]="submitted && form.controls.long_url.invalid"
+          placeholder="Shorten your link here..." class="input input-bordered w-full text-xl">
+        <app-field-error id="long_url-error" label="The URL" [control]="form.controls.long_url" [show]="submitted" />
+      </div>
+      <button type="submit" class="btn btn-primary text-white w-full lg:w-1/5" [disabled]="loading">
         @if (loading) {
           <span class="loading loading-spinner"></span>
         }
@@ -39,11 +33,9 @@
 
 
 <section class="mx-5 md:mx-10 mb-10">
-  @for (link of links; track link) {
+  @for (link of links; track link._id) {
     <div class="bg-base-200 py-2 rounded-xl">
       <app-anonymous-link [link]="link"></app-anonymous-link>
     </div>
   }
-
 </section>
-

@@ -1,84 +1,53 @@
-import { Component, OnInit } from '@angular/core';
-import { Link } from '../../../models/link';
+import { Component } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { LinkService } from '../../../services/link.service';
+import { LinkFormComponent, LinkFormValue } from '../../../components/link-form/link-form.component';
+import { errorMessage } from '../../../helpers/error-message';
+import { Link } from '../../../models/link';
 import { AlertService } from '../../../services/alert.service';
-import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-
-interface Response {
-  link: Link;
-  message: string;
-  
-}
+import { LinkService } from '../../../services/link.service';
 
 @Component({
   selector: 'app-update',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [LinkFormComponent],
   templateUrl: './update.component.html',
   styleUrl: './update.component.scss'
 })
-export class UpdateComponent implements OnInit {
-
-  id: string = '';
-  link : Link | undefined;
-  form!: FormGroup;
+export class UpdateComponent {
+  private readonly id = this.route.snapshot.paramMap.get('id') ?? '';
+  link?: Link;
   loading = false;
-  submitted = false;
 
   constructor(
-    private route : ActivatedRoute, 
-    private linkService: LinkService, 
-    private alertService : AlertService, 
-    private router : Router,
-    private formBuilder : FormBuilder,
-  ) {}
-
-  ngOnInit() {
-    this.id = this.route.snapshot.paramMap.get('id')!;
-    this.linkService.getLink(this.id).subscribe({
-      next: (res) => {
-        this.link = res.link;
-        this.form = this.formBuilder.group({
-          title : [this.link?.title, Validators.required],
-          long_url : [this.link?.long_url, Validators.compose([Validators.required, Validators.pattern('https?://.+')])],
-        });
-      },
-      error: error => {
-        this.router.navigate(['/links']);
-        this.alertService.error(error.error.message);
-        setTimeout(() => {
-          this.alertService.clear();
-        }, 3000);
-      }
-    });
-  }
-
-  get f() { return this.form.controls; }
-
-  onSubmit(){
-    this.submitted = true;
-    this.alertService.clear();
-    if (this.form.invalid) {
-      return;
-    }
-    this.loading = true;
-    this.linkService.updateLink(this.id, this.f['long_url'].value, this.f['title'].value)
+    private route: ActivatedRoute,
+    private router: Router,
+    private linkService: LinkService,
+    private alertService: AlertService
+  ) {
+    this.linkService
+      .getLink(this.id)
+      .pipe(takeUntilDestroyed())
       .subscribe({
-        next: () => {
-          this.loading = false;
-          this.alertService.success('Link updated successfully', { keepAfterRouteChange: true });
+        next: response => (this.link = response.link),
+        error: (error: unknown) => {
+          this.alertService.error(errorMessage(error), { keepAfterRouteChange: true });
           this.router.navigate(['/links']);
-        },
-        error: (error) => {
-          this.alertService.error(error.error.message);
-          this.loading = false;
-          setTimeout(() => {
-            this.alertService.clear();
-          }, 3000);
         }
       });
   }
 
+  save({ long_url, title }: LinkFormValue): void {
+    this.loading = true;
+    this.linkService.updateLink(this.id, long_url, title).subscribe({
+      next: () => {
+        this.alertService.success('Link updated successfully', { keepAfterRouteChange: true });
+        this.router.navigate(['/links']);
+      },
+      error: (error: unknown) => {
+        this.loading = false;
+        this.alertService.error(errorMessage(error));
+      }
+    });
+  }
 }

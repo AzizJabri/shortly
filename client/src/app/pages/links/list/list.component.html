@@ -1,23 +1,16 @@
-<div class="flex flex-row justify-end px-12 py-5">
-  <button class="btn btn-error" (click)="deleteSelected()" [disabled]="selectedLinks.length == 0">Delete Selected</button>
+<div class="flex flex-col sm:flex-row justify-between gap-4 px-4 md:px-12 py-5">
+  <app-search-box class="w-full sm:max-w-sm" label="Search your links" (searched)="search($event)" />
+  <button type="button" class="btn btn-error" (click)="linksToDelete = selectedLinks" [disabled]="!selectedLinks.length">Delete Selected</button>
 </div>
-<dialog id="qrModal" class="modal" #qrModal>
-  <div class="modal-box flex items-center justify-center">
-    <img #qrCode id="qrCode">
-  </div>
-  <form method="dialog" class="modal-backdrop">
-    <button>close</button>
-  </form>
-</dialog>
+
 <div class="flex flex-col items-center min-h-screen md:px-12">
-  <div class="overflow-x-auto w-full bg-base-300 rounded-lg">
+  <div class="overflow-x-auto w-full bg-base-300 rounded-lg" [attr.aria-busy]="store.loading">
     <table class="table">
-      <!-- head -->
       <thead>
         <tr>
           <th>
             <label>
-              <input type="checkbox" class="checkbox" (click)="selectAll()" [checked]="selectedLinks.length == links.length" />
+              <input type="checkbox" class="checkbox" aria-label="Select all links on this page" [checked]="allSelected" [disabled]="!store.links.length" (change)="toggleAll()" />
             </label>
           </th>
           <th>Title</th>
@@ -26,76 +19,94 @@
           <th>Created At</th>
           <th>Total Visits</th>
           <th>Actions</th>
-          @if (this.authService.user?.plan === 'premium') {
-            <th>QrCode</th>
-          }
         </tr>
       </thead>
-      <tbody class="bg-base-200">
-        <!-- row 1 -->
-        @if (links.length == 0) {
+      <tbody class="bg-base-200" [class.opacity-50]="store.loading && store.links.length">
+        @if (store.error) {
           <tr>
-            <td colspan="7">
-              <p class="text-center">No links found</p>
+            <td colspan="7" class="text-center" role="alert">
+              <p class="text-error mb-2">{{ store.error }}</p>
+              <button type="button" class="btn btn-sm" (click)="store.load()">Try again</button>
             </td>
           </tr>
-        }
-        @for (link of links; track link) {
+        } @else if (store.loading && !store.links.length) {
           <tr>
-            <th>
-              <label>
-                <input type="checkbox" class="checkbox" [checked]="selectedLinks.includes(link)" (click)="selectLink(link)" />
-              </label>
-            </th>
-            <td>
-              {{link.title}}
+            <td colspan="7" class="text-center">
+              <span class="loading loading-spinner text-primary" role="status" aria-label="Loading"></span>
             </td>
-            <td>
-              <a href="{{link.long_url}}" target="_blank" class="link link-primary">{{link.long_url | slice:0:50}} {{link.long_url.length > 50 ? '...' : ''}}</a>
-            </td>
-            <td>
-              <a href="{{BACKEND_URL}}/{{link.short_url}}" target="_blank" class="link link-primary">{{link.short_url}}</a>
-            </td>
-            <td>
-              {{link.createdAt | date:'medium'}}
-            </td>
-            <td>
-              {{link.totalVisits}}
-            </td>
-            <th>
-              <a class="btn btn-sm btn-ghost hover:text-warning" [routerLink]="['/links/edit', link.short_url]">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" class="inline-block w-6 h-6 stroke-current" viewBox="0 0 24 24"><path d="M7.127 22.562l-7.127 1.438 1.438-7.128 5.689 5.69zm1.414-1.414l11.228-11.225-5.69-5.692-11.227 11.227 5.689 5.69zm9.768-21.148l-2.816 2.817 5.691 5.691 2.816-2.819-5.691-5.689z"/></svg>
-              </a>
-              <button class="btn btn-sm btn-ghost hover:text-error" (click)="delete(link)">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-6 h-6 stroke-current">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                </svg>
-              </button>
-            </th>
-            @if (this.authService.user?.plan === 'premium') {
+          </tr>
+        } @else {
+          @for (link of store.links; track link._id) {
+            <tr>
               <th>
-                <a class="hover:text-warning" (click)="generateQrCode(link)" onclick="qrModal.showModal()" >
-                  <svg xmlns="http://www.w3.org/2000/svg" class="btn btn-sm btn-ghost bg-base-100"  viewBox="0 0 24 24"><path fill="white" d="M3 9h6V3H3zm1-5h4v4H4zm1 1h2v2H5zm10 4h6V3h-6zm1-5h4v4h-4zm1 1h2v2h-2zM3 21h6v-6H3zm1-5h4v4H4zm1 1h2v2H5zm15 2h1v2h-2v-3h1zm0-3h1v1h-1zm0-1v1h-1v-1zm-10 2h1v4h-1v-4zm-4-7v2H4v-1H3v-1h3zm4-3h1v1h-1zm3-3v2h-1V3h2v1zm-3 0h1v1h-1zm10 8h1v2h-2v-1h1zm-1-2v1h-2v2h-2v-1h1v-2h3zm-7 4h-1v-1h-1v-1h2v2zm6 2h1v1h-1zm2-5v1h-1v-1zm-9 3v1h-1v-1zm6 5h1v2h-2v-2zm-3 0h1v1h-1v1h-2v-1h1v-1zm0-1v-1h2v1zm0-5h1v3h-1v1h-1v1h-1v-2h-1v-1h3v-1h-1v-1zm-9 0v1H4v-1zm12 4h-1v-1h1zm1-2h-2v-1h2zM8 10h1v1H8v1h1v2H8v-1H7v1H6v-2h1v-2zm3 0V8h3v3h-2v-1h1V9h-1v1zm0-4h1v1h-1zm-1 4h1v1h-1zm3-3V6h1v1z"/><path fill="none" d="M0 0h24v24H0z"/></svg>
-                </a>
+                <label>
+                  <input type="checkbox" class="checkbox" [attr.aria-label]="'Select ' + link.title" [checked]="isSelected(link)" (change)="toggle(link)" />
+                </label>
               </th>
-            }
-          </tr>
+              <td>{{ link.title }}</td>
+              <td>
+                <a [href]="link.long_url" [title]="link.long_url" target="_blank" rel="noopener noreferrer" class="link link-primary">{{ link.long_url | slice: 0 : 50 }}{{ link.long_url.length > 50 ? '...' : '' }}</a>
+              </td>
+              <td>
+                <div class="flex items-center gap-2">
+                  <a [href]="shortLink(link.short_url)" target="_blank" rel="noopener" class="link link-primary">{{ link.short_url }}</a>
+                  <app-copy-button [text]="shortLink(link.short_url)" buttonClass="btn-xs" />
+                </div>
+              </td>
+              <td>{{ link.createdAt | date: 'medium' }}</td>
+              <td>{{ link.totalVisits }}</td>
+              <td>
+                <div class="flex">
+                  <a class="btn btn-sm btn-ghost hover:text-warning" [routerLink]="['/links/edit', link.short_url]" [attr.aria-label]="'Edit ' + link.title" title="Edit">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true" class="inline-block w-6 h-6 stroke-current" viewBox="0 0 24 24"><path d="M7.127 22.562l-7.127 1.438 1.438-7.128 5.689 5.69zm1.414-1.414l11.228-11.225-5.69-5.692-11.227 11.227 5.689 5.69zm9.768-21.148l-2.816 2.817 5.691 5.691 2.816-2.819-5.691-5.689z"/></svg>
+                  </a>
+                  <a class="btn btn-sm btn-ghost hover:text-warning" [routerLink]="['/links', link.short_url, 'stats']" [attr.aria-label]="'Statistics of ' + link.title" title="Statistics">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" aria-hidden="true" class="inline-block w-6 h-6 stroke-current" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 20h16M7 16v-5M12 16V5M17 16V9"/></svg>
+                  </a>
+                  @if (authService.user?.plan === 'premium') {
+                    <button type="button" class="btn btn-sm btn-ghost hover:text-warning" [attr.aria-label]="'QR code of ' + link.title" title="QR code" (click)="qrLink = link">
+                      <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="inline-block w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M3 9h6V3H3zm1-5h4v4H4zm1 1h2v2H5zm10 4h6V3h-6zm1-5h4v4h-4zm1 1h2v2h-2zM3 21h6v-6H3zm1-5h4v4H4zm1 1h2v2H5zm15 2h1v2h-2v-3h1zm0-3h1v1h-1zm0-1v1h-1v-1zm-10 2h1v4h-1v-4zm-4-7v2H4v-1H3v-1h3zm4-3h1v1h-1zm3-3v2h-1V3h2v1zm-3 0h1v1h-1zm10 8h1v2h-2v-1h1zm-1-2v1h-2v2h-2v-1h1v-2h3zm-7 4h-1v-1h-1v-1h2v2zm6 2h1v1h-1zm2-5v1h-1v-1zm-9 3v1h-1v-1zm6 5h1v2h-2v-2zm-3 0h1v1h-1v1h-2v-1h1v-1zm0-1v-1h2v1zm0-5h1v3h-1v1h-1v1h-1v-2h-1v-1h3v-1h-1v-1zm-9 0v1H4v-1zm12 4h-1v-1h1zm1-2h-2v-1h2zM8 10h1v1H8v1h1v2H8v-1H7v1H6v-2h1v-2zm3 0V8h3v3h-2v-1h1V9h-1v1zm0-4h1v1h-1zm-1 4h1v1h-1zm3-3V6h1v1z"/></svg>
+                    </button>
+                  }
+                  <button type="button" class="btn btn-sm btn-ghost hover:text-error" [attr.aria-label]="'Delete ' + link.title" title="Delete" (click)="linksToDelete = [link]">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true" class="inline-block w-6 h-6 stroke-current">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="text-center">
+                @if (store.search) {
+                  No links match your search
+                } @else {
+                  No links found. <a routerLink="/links/new" class="link link-primary">Create your first link</a>
+                }
+              </td>
+            </tr>
+          }
         }
       </tbody>
-      <!-- foot -->
       <tfoot>
-        <!--Pagination-->
         <tr>
           <td colspan="7">
             <div class="flex justify-center items-center">
-              <div class="join">
-                <button class="join-item btn bg-base-100" (click)="previousPage()" [disabled]="currentPage <= 1">Previous</button>
-                <button class="join-item btn bg-base-100">Page {{ currentPage }} / {{ totalPages }}</button>
-                <button class="join-item btn bg-base-100" (click)="nextPage()" [disabled]="currentPage >= totalPages">Next</button>
-              </div>
+              <app-pagination buttonClass="bg-base-100" [page]="store.currentPage" [totalPages]="store.totalPages" (pageChange)="goTo($event)" />
             </div>
           </td>
-        </tfoot>
-      </table>
-    </div>
+        </tr>
+      </tfoot>
+    </table>
   </div>
+</div>
+
+@if (linksToDelete.length) {
+  <app-confirm-dialog [heading]="linksToDelete.length === 1 ? 'Delete this link?' : 'Delete these links?'" [message]="deleteMessage"
+    [busy]="store.deleting" (confirmed)="delete()" (cancelled)="linksToDelete = []" />
+}
+
+@if (qrLink; as link) {
+  <app-qr-dialog [link]="link" (closed)="qrLink = undefined" />
+}

@@ -1,0 +1,36 @@
+import { Component, DestroyRef, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { errorMessage } from '../../helpers/error-message';
+import { shortLink } from '../../helpers/short-link';
+import { Link } from '../../models/link';
+import { LinkService } from '../../services/link.service';
+import { ModalComponent } from '../modal/modal.component';
+
+@Component({
+  selector: 'app-qr-dialog',
+  standalone: true,
+  imports: [ModalComponent],
+  templateUrl: './qr-dialog.component.html'
+})
+export class QrDialogComponent implements OnInit {
+  @Input({ required: true }) link!: Link;
+  @Output() closed = new EventEmitter<void>();
+
+  readonly shortLink = shortLink;
+  qrCode = '';
+  error = '';
+
+  private readonly destroyRef = inject(DestroyRef);
+
+  constructor(private linkService: LinkService) {}
+
+  ngOnInit(): void {
+    this.linkService
+      .generateQrCode(this.link.short_url)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: response => (this.qrCode = response.qrCode),
+        error: (error: unknown) => (this.error = errorMessage(error))
+      });
+  }
+}

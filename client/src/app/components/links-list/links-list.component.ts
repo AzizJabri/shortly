@@ -1,90 +1,43 @@
+import { DatePipe } from '@angular/common';
 import { Component } from '@angular/core';
-import { LinkService } from '../../services/link.service';
+import { errorMessage } from '../../helpers/error-message';
+import { shortLink } from '../../helpers/short-link';
 import { Link } from '../../models/link';
 import { AlertService } from '../../services/alert.service';
+import { LinksStore } from '../../services/links-store';
+import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
+import { CopyButtonComponent } from '../copy-button/copy-button.component';
+import { PaginationComponent } from '../pagination/pagination.component';
+import { SearchBoxComponent } from '../search-box/search-box.component';
 
-import { FormsModule } from '@angular/forms';
-import { environment } from '../../../environment/environment';
-
+/** Compact list of links shown on the dashboard. */
 @Component({
   selector: 'app-links-list',
   standalone: true,
-  imports: [FormsModule],
+  imports: [DatePipe, ConfirmDialogComponent, CopyButtonComponent, PaginationComponent, SearchBoxComponent],
+  providers: [LinksStore],
   templateUrl: './links-list.component.html',
   styleUrl: './links-list.component.scss'
 })
 export class LinksListComponent {
-  links: Link[] = [];
-  filterText = '';
-  currentPage = 1;
-  totalPages = 1;
-  BACKEND_URL = environment.BACKEND_URL;
+  readonly shortLink = shortLink;
+  linkToDelete?: Link;
 
-  constructor(private linkService: LinkService, private alertService: AlertService) {
-    this.getLinks();
+  constructor(public store: LinksStore, private alertService: AlertService) {
+    this.store.limit = 5;
+    this.store.load();
   }
 
-  getLinks() {
-    this.linkService.getLinks(this.filterText, this.currentPage, 5).subscribe({
-      next: (res) => {
-        this.links = res.links;
-        this.currentPage = res.currentPage;
-        this.totalPages = res.totalPages;
-      },
-      error: error => {
-        this.alertService.error(error.error);
-        setTimeout(() => {
-          this.alertService.clear();
-        }, 3000);
-      }
-    });
-  }
-
-  createdAtToDate(createdAt: Date) {
-    return new Date(createdAt).toLocaleDateString('en-US', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric'
-    });
-  }
-
-  filter(event: any) {
-    event.preventDefault();
-    this.currentPage = 1; // reset to the first page when filtering
-    this.getLinks();
-  }
-
-  delete(link: Link) {
-    this.linkService.deleteLink(link.short_url).subscribe({
+  delete(link: Link): void {
+    this.store.delete([link]).subscribe({
       next: () => {
-        this.links = this.links.filter((l) => l._id !== link._id);
-        setTimeout(() => {
-          this.alertService.success('Link deleted successfully');
-          setTimeout(() => {
-            this.alertService.clear();
-          }, 3000);
-        }, 100);
+        this.linkToDelete = undefined;
+        this.alertService.success('Link deleted successfully');
       },
-      error: error => {
-        this.alertService.error(error.error);
-        setTimeout(() => {
-          this.alertService.clear();
-        }, 3000);
+      error: (error: unknown) => {
+        this.linkToDelete = undefined;
+        this.alertService.error(errorMessage(error));
       }
     });
-  }
-
-  previousPage() {
-    if (this.currentPage > 1) {
-      this.currentPage--;
-      this.getLinks();
-    }
-  }
-
-  nextPage() {
-    if (this.currentPage < this.totalPages) {
-      this.currentPage++;
-      this.getLinks();
-    }
   }
 }
