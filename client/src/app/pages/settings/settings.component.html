@@ -1,0 +1,73 @@
+<div class="px-4 md:px-12 py-5 min-h-screen max-w-3xl space-y-5">
+  <h1 class="text-3xl font-bold text-white">Settings</h1>
+
+  <section class="bg-base-200 rounded-lg p-8">
+    <h2 class="text-xl font-bold text-white mb-4">Account</h2>
+    <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+      <dt class="opacity-70">Email</dt>
+      <dd class="break-all">{{ user?.email }}</dd>
+      <dt class="opacity-70">Member since</dt>
+      <dd>{{ user?.createdAt | date: 'longDate' }}</dd>
+      <dt class="opacity-70">Plan</dt>
+      <dd>{{ user?.plan ?? '' | titlecase }} (<a routerLink="/plans" class="link link-primary">see plans</a>)</dd>
+    </dl>
+  </section>
+
+  <section class="bg-base-200 rounded-lg p-8">
+    <h2 class="text-xl font-bold text-white mb-4">Change password</h2>
+    <form [formGroup]="form" (ngSubmit)="changePassword()" class="max-w-lg" novalidate>
+      <!-- Lets password managers know which account is being updated -->
+      <input type="email" autocomplete="username" [value]="user?.email" hidden />
+      <div class="mb-4">
+        <label class="label" for="current-password">
+          <span class="text-white">Current password</span>
+        </label>
+        <input id="current-password" type="password" autocomplete="current-password" formControlName="currentPassword" class="input input-bordered w-full"
+          [class.input-error]="submitted && form.controls.currentPassword.invalid"
+          [attr.aria-invalid]="submitted && form.controls.currentPassword.invalid" aria-describedby="current-password-error" />
+        <app-field-error id="current-password-error" label="Current password" [control]="form.controls.currentPassword" [show]="submitted" />
+      </div>
+      <app-new-password-fields [password]="form.controls.password" [confirmPassword]="form.controls.confirmPassword"
+        [mismatch]="form.hasError('mustMatch')" [submitted]="submitted" label="New password" />
+      <button type="submit" [disabled]="loading" class="btn btn-primary mt-2">
+        @if (loading) {
+          <span class="loading loading-spinner"></span>
+        }
+        Change password
+      </button>
+    </form>
+  </section>
+
+  <section class="bg-base-200 rounded-lg p-8">
+    <h2 class="text-xl font-bold text-white mb-4">Delete account</h2>
+    <p class="mb-4">This deletes your account, your links and their statistics. It can't be undone.</p>
+    <button type="button" class="btn btn-error" (click)="openDeleteDialog()">Delete my account</button>
+  </section>
+</div>
+
+@if (confirmingDelete) {
+  <app-modal heading="Delete your account?" (closed)="confirmingDelete = false">
+    <form (submit)="deleteAccount($event)" novalidate>
+      <p>All your short links will stop working. Enter your password to confirm.</p>
+      <label class="label mt-4" for="delete-password">
+        <span class="text-white">Password</span>
+      </label>
+      <input id="delete-password" type="password" autocomplete="current-password" [formControl]="deletePassword" class="input input-bordered w-full"
+        [class.input-error]="deleteSubmitted && deletePassword.invalid"
+        [attr.aria-invalid]="deleteSubmitted && deletePassword.invalid" aria-describedby="delete-password-error" />
+      <app-field-error id="delete-password-error" label="Password" [control]="deletePassword" [show]="deleteSubmitted" />
+      @if (deleteError) {
+        <p class="text-error mt-2" role="alert">{{ deleteError }}</p>
+      }
+      <div class="modal-action">
+        <button type="button" class="btn" (click)="confirmingDelete = false">Cancel</button>
+        <button type="submit" class="btn btn-error" [disabled]="deleting">
+          @if (deleting) {
+            <span class="loading loading-spinner"></span>
+          }
+          Delete my account
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}
