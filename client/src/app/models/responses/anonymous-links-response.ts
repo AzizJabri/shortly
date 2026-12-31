@@ -1,11 +1,11 @@
-import { AnonymousLink } from "../anonymous-link";
+import { AnonymousLink } from '../anonymous-link';
+import { MessageResponse } from './message-response';
 
-export class AnonymousLinksResponse{
-    type : string;
-    links : AnonymousLink[];
+export interface AnonymousLinksResponse {
+  type: string;
+  links: AnonymousLink[];
+}
 
-    constructor(type: string, links: AnonymousLink[]){
-        this.type = type;
-        this.links = links;
-    }
+export interface AnonymousLinkResponse extends MessageResponse {
+  link: AnonymousLink;
 }

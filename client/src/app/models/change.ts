@@ -1,9 +1,5 @@
-export class Change {
-    type: string;
-    percentage: number;
-
-    constructor(type: string, percentage: number) {
-        this.type = type;
-        this.percentage = percentage;
-    }
+export interface Change {
+  type: 'increase' | 'decrease' | 'no change';
+  /** Always >= 0, the direction is in `type`. */
+  percentage: number;
 }

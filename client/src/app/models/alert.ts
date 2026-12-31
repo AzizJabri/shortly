@@ -1,25 +1,18 @@
-export class Alert {
-    id?: string;
-    type?: AlertType;
-    message?: string;
-    autoClose?: boolean;
-    keepAfterRouteChange?: boolean;
-    fade?: boolean;
-
-    constructor(init?:Partial<Alert>) {
-        Object.assign(this, init);
-    }
-}
-
 export enum AlertType {
-    Success,
-    Error,
-    Info,
-    Warning
+  Success,
+  Error,
+  Info,
+  Warning
 }
 
-export class AlertOptions {
-    id?: string;
-    autoClose?: boolean;
-    keepAfterRouteChange?: boolean;
+export interface AlertOptions {
+  id?: string;
+  autoClose?: boolean;
+  keepAfterRouteChange?: boolean;
+}
+
+export interface Alert extends AlertOptions {
+  type?: AlertType;
+  message?: string;
+  fade?: boolean;
 }

@@ -1,16 +1,19 @@
-import { User } from "../user";
+import { User } from '../user';
+import { MessageResponse } from './message-response';
 
-export class LoginResponse {
-    type: string;
-    access_token: string;
-    refresh_token: string;
-    user: User;
-
-    constructor(type: string, access_token: string, refresh_token: string, user: User) {
-        this.type = type;
-        this.access_token = access_token;
-        this.refresh_token = refresh_token;
-        this.user = user;
-    }
-
+export interface Tokens {
+  access_token: string;
+  refresh_token: string;
 }
+
+export interface LoginResponse extends Tokens {
+  type: string;
+  user: User;
+}
+
+export interface RefreshResponse {
+  type: string;
+  access_token: string;
+}
+
+export interface ChangePasswordResponse extends MessageResponse, Tokens {}
