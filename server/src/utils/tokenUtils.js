@@ -1,60 +1,43 @@
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const { JWT_SECRET } = require('../configs');
 
-const generateAccessToken = (user) => {
-    payload = {
-        user: {
-            id: user.id,
-            email: user.email,
-        },
-        type: 'access',
-    };
-    const token = jwt.sign(payload, JWT_SECRET, {
-        expiresIn: '2h',
-    });
-    return token;
-};
+const ALGORITHM = 'HS256';
 
-const generateRefreshToken = (user) => {
-    payload = {
-        user: {
-            id: user.id,
-            email: user.email,
-        },
-        type: 'refresh',
-    };
-    const token = jwt.sign(payload, JWT_SECRET, {
-        expiresIn: '7d',
-    });
-    return token;
-}
+const sign = (user, type, expiresIn) => jwt.sign(
+    { user: { id: user.id }, tokenVersion: user.tokenVersion || 0, type },
+    JWT_SECRET,
+    { expiresIn, algorithm: ALGORITHM }
+);
 
-const generateVerificationToken = (user) => {
-    payload = {
-        user: {
-            id: user._id,
-            email: user.email,
-        },
-        type: 'verify',
-    };
-    const token = jwt.sign(payload, JWT_SECRET, {
-        expiresIn: '1d',
-    });
-    return token;
-}
+const generateAccessToken = (user) => sign(user, 'access', '2h');
 
-const verifyToken = (token) => {
+const generateRefreshToken = (user) => sign(user, 'refresh', '7d');
+
+// Returns the payload, or null when the token is invalid, expired or of another type.
+const verifyToken = (token, type) => {
+    if (typeof token !== 'string') return null;
     try {
-        const decoded = jwt.verify(token, JWT_SECRET);
-        return decoded;
+        const payload = jwt.verify(token, JWT_SECRET, { algorithms: [ALGORITHM] });
+        return payload.type === type && payload.user ? payload : null;
     } catch (error) {
         return null;
     }
 };
 
+// Tokens issued before tokenVersion existed count as version 0.
+const isCurrent = (payload, user) => (payload.tokenVersion || 0) === (user.tokenVersion || 0);
+
+// For the links sent by email.
+const generateRandomToken = () => crypto.randomBytes(32).toString('hex');
+
+const hashToken = (token) => crypto.createHash('sha256').update(token).digest('hex');
+
 module.exports = {
     generateAccessToken,
     generateRefreshToken,
     verifyToken,
-    generateVerificationToken
+    isCurrent,
+    generateRandomToken,
+    hashToken,
 }

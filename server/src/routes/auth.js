@@ -1,52 +1,52 @@
 const router = require("express").Router()
-const {login, register, verify, me, refreshToken} = require("../auth/user")
+const {login, register, verify, resendVerification, me, refreshToken} = require("../auth/user")
+const {forgotPassword, resetPassword, changePassword, deleteAccount} = require("../auth/account")
 const {isAuthenticated} = require("../middlewares/isAuthenticated")
+const {asyncHandler, methodNotAllowed} = require("../middlewares/errors")
+const {
+    loginLimiter,
+    registerLimiter,
+    refreshLimiter,
+    emailTokenLimiter,
+    createEmailLimiters,
+    passwordLimiter,
+} = require("../utils/limiter")
 
-router.post("/login",login)
+router.route("/login")
+    .post(loginLimiter, asyncHandler(login))
+    .all(methodNotAllowed("POST"))
 
-router.get("/login", (req, res) => {
-    res.send({
-        type : "error",
-        message : `This route is not supported. Please use POST ${req.baseUrl+req.path}`
-    });
-});
+router.route("/register")
+    .post(registerLimiter, asyncHandler(register))
+    .all(methodNotAllowed("POST"))
 
-router.post("/register", register)
+router.route("/verify")
+    .post(emailTokenLimiter, asyncHandler(verify))
+    .all(methodNotAllowed("POST"))
 
-router.get("/register", (req, res) => {
-    res.send({
-        type : "error",
-        message : `This route is not supported. Please use POST ${req.baseUrl+req.path}`
-    });
-});
+router.route("/resend-verification")
+    .post(createEmailLimiters(), resendVerification)
+    .all(methodNotAllowed("POST"))
 
-router.post("/verify", verify)
+router.route("/forgot-password")
+    .post(createEmailLimiters(), forgotPassword)
+    .all(methodNotAllowed("POST"))
 
-router.get("/verify", (req, res) => {
-    res.send({
-        type : "error",
-        message : `This route is not supported. Please use POST ${req.baseUrl+req.path}`
-    });
-});
+router.route("/reset-password")
+    .post(emailTokenLimiter, asyncHandler(resetPassword))
+    .all(methodNotAllowed("POST"))
 
-router.get("/me", isAuthenticated, me)
+router.route("/refresh")
+    .post(refreshLimiter, asyncHandler(refreshToken))
+    .all(methodNotAllowed("POST"))
 
-router.post("/me", (req, res) => {
-    res.send({
-        type : "error",
-        message : `This route is not supported. Please use POST ${req.baseUrl+req.path}`
-    });
-});
+router.route("/me")
+    .get(isAuthenticated, me)
+    .delete(isAuthenticated, passwordLimiter, asyncHandler(deleteAccount))
+    .all(methodNotAllowed("GET, DELETE"))
 
-router.post("/refresh", refreshToken)
-
-router.get("/refresh", (req, res) => {
-    res.send({
-        type : "error",
-        message : `This route is not supported. Please use POST ${req.baseUrl+req.path}`
-    });
-});
-
-
+router.route("/password")
+    .patch(isAuthenticated, passwordLimiter, asyncHandler(changePassword))
+    .all(methodNotAllowed("PATCH"))
 
 module.exports = router

@@ -1,150 +1,139 @@
-const user = require("../models/User");
-const {generateAccessToken, generateRefreshToken, generateVerificationToken, verifyToken} = require('../utils/tokenUtils');
-const {isEmail} = require("validator");
-const {comparePassword, hashPassword, isValidPassword } = require("../utils/passwordUtils");
-const { v4: uuidv4 } = require('uuid');
-const token = require("../models/Token");
+const User = require("../models/User");
+const Token = require("../models/Token");
+const { generateAccessToken, generateRefreshToken, generateRandomToken, verifyToken, isCurrent } = require("../utils/tokenUtils");
+const { PASSWORD_RULE, comparePassword, compareWithNoAccount, hashPassword, isValidPassword } = require("../utils/passwordUtils");
+const { isNonEmptyString, isValidEmail } = require("../utils/validation");
+const { sendVerificationEmail } = require("../utils/mailer");
+const { HttpError } = require("../utils/httpError");
+
+const DUPLICATE_KEY = 11000;
+
+const createAndSendVerification = async (user) => {
+    const { token } = await Token.create({ token: generateRandomToken(), email: user.email });
+    await sendVerificationEmail(user.email, token);
+};
 
 const login = async (req, res) => {
-    try{
-        const {email, password} = req.body;
-        if(!email || !password){
-            return res.status(400).json({type:"error", message:"Email and password are required"});
-        }
-        if(!isEmail(email)){
-            return res.status(400).json({type:"error", message:"Invalid email"});
-        }
-        const userExists = await user.findOne({email});
-        if(!userExists){
-            return res.status(400).json({type:"error", message:"Invalid email or password"});
-        }
-        if(!userExists.isVerified){
-            return res.status(400).json({type:"error", message:"Please verify your account to login"});
-        }
-        const isMatch = await comparePassword(password, userExists.password);
-        if(!isMatch){
-            return res.status(400).json({type:"error", message:"Invalid email or password"});
-        }
-        const access_token = generateAccessToken({id:userExists.id});
-        const refresh_token = generateRefreshToken({id:userExists.id});
-        userExists.password = undefined;
-        return res.status(200).json({type:"success", user:userExists, access_token, refresh_token});
-    }catch(error){
-        console.log(error);
-        return res.status(500).json({type:"error", message:"Internal server error"});
+    const { email, password } = req.body;
+    if (!isNonEmptyString(email) || !isNonEmptyString(password)) {
+        throw new HttpError(400, "Email and password are required");
     }
-}
 
+    const user = await User.findByEmail(email);
+    const isMatch = user
+        ? await comparePassword(password, user.password)
+        : await compareWithNoAccount(password);
+    if (!isMatch) {
+        throw new HttpError(400, "Invalid email or password");
+    }
+    if (!user.isVerified) {
+        throw new HttpError(403, "Please verify your account to login", "EMAIL_NOT_VERIFIED");
+    }
+
+    return res.status(200).json({
+        type: "success",
+        user: user.toPublic(),
+        access_token: generateAccessToken(user),
+        refresh_token: generateRefreshToken(user),
+    });
+};
 
 const register = async (req, res) => {
-    try {
-        const {email, password} = req.body;
-        if(!email || !password){
-            return res.status(400).json({type:"error", message:"Email and password are required"});
-        }
-        if(!isEmail(email)){
-            return res.status(400).json({type:"error", message:"Invalid email"});
-        }
-        if(!isValidPassword(password)){
-            return res.status(400).json({type:"error", message:"Password must be valid (Minimum eight characters, at least one uppercase letter, one lowercase letter and one number)"});
-        }
-        const userExists = await user.findOne({email});
-        if(userExists){
-            return res.status(400).json({type:"error", message:"User already exists"});
-        }
-        const hashedPassword = await hashPassword(password);
-
-        const newUser = new user({
-            email,
-            password: hashedPassword,
-            id: uuidv4(),
-            role: "user",
-            plan: "free",
-            isVerified: false
-        });
-
-        const newUserToken = new token({
-            token: generateVerificationToken(newUser),
-            email: newUser.email
-        });
-        await newUserToken.save();
-        await newUser.save();
-        return res.status(201).json({type:"success", message:"User created successfully"});
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({
-            message: "Internal server error"
-        });
+    const { email, password } = req.body;
+    if (!isNonEmptyString(email) || !isNonEmptyString(password)) {
+        throw new HttpError(400, "Email and password are required");
     }
-}
+    if (!isValidEmail(email)) {
+        throw new HttpError(400, "Invalid email");
+    }
+    if (!isValidPassword(password)) {
+        throw new HttpError(400, PASSWORD_RULE);
+    }
+    if (await User.findByEmail(email)) {
+        throw new HttpError(400, "User already exists");
+    }
+
+    let user;
+    try {
+        user = await User.create({
+            email: email.trim().toLowerCase(),
+            password: await hashPassword(password),
+        });
+    } catch (error) {
+        // Two simultaneous registrations: the unique index lets only one through.
+        if (error.code === DUPLICATE_KEY) {
+            throw new HttpError(400, "User already exists");
+        }
+        throw error;
+    }
+
+    try {
+        await createAndSendVerification(user);
+    } catch (error) {
+        // Without the email the account is unusable, so undo it and let the user try again.
+        console.error("Could not send the verification email:", error.message);
+        await Token.deleteMany({ email: user.email });
+        await User.deleteOne({ _id: user._id, isVerified: false });
+        throw new HttpError(503, "We could not send the verification email, please try again later");
+    }
+
+    return res.status(201).json({ type: "success", message: "User created successfully" });
+};
 
 const verify = async (req, res) => {
-    try {
-        const {verification_token} = req.body;
-        if(!token){
-            return res.status(400).json({type:"error", message:"Token is required"});
-        }
-        const tokenExists = await token.findOne({ token : verification_token});
-        if(!tokenExists){
-            return res.status(400).json({type:"error", message:"Invalid token"});
-        }
-        const userExists = await user.findOne({email:tokenExists.email});
-        if(!userExists){
-            return res.status(400).json({type:"error", message:"User not found"});
-        }
-        if(userExists.isVerified){
-            return res.status(400).json({type:"error", message:"Account already verified"});
-        }
-        userExists.isVerified = true;
-        await userExists.save();
-        await token.deleteOne({token:verification_token});
-        return res.status(200).json({type:"success", message:"Account verified successfully"});
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({type:"error", message:"Internal server error"});
+    const { verification_token } = req.body;
+    if (!isNonEmptyString(verification_token)) {
+        throw new HttpError(400, "Token is required");
     }
-}
 
-const me = async (req, res) => {
-    try {
-        const userExists = await user.findById(req.user._id);
-        if(!userExists){
-            return res.status(400).json({type:"error", message:"User not found"});
+    // MongoDB removes expired tokens about once a minute, so check the date as well.
+    const token = await Token.findOne({
+        token: verification_token,
+        createdAt: { $gt: new Date(Date.now() - Token.TOKEN_TTL_SECONDS * 1000) },
+    });
+    const user = token && await User.findOneAndUpdate({ email: token.email }, { isVerified: true });
+    if (!user) {
+        throw new HttpError(400, "Invalid or expired token");
+    }
+    await Token.deleteMany({ email: token.email });
+
+    return res.status(200).json({ type: "success", message: "Account verified successfully" });
+};
+
+const resendVerification = (req, res) => {
+    const { email } = req.body;
+
+    // Not awaited: a slower answer would reveal that the account exists.
+    const resend = async () => {
+        const user = isNonEmptyString(email) && await User.findByEmail(email);
+        if (user && !user.isVerified) {
+            await createAndSendVerification(user);
         }
-        userExists.password = undefined;
-        return res.status(200).json({type:"success", user:userExists});
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({type:"error", message:"Internal server error"});
-    } 
-}
+    };
+    resend().catch((error) => console.error("Could not resend the verification email:", error.message));
+
+    return res.status(200).json({
+        type: "success",
+        message: "If this account exists and is not verified yet, a new verification email is on its way",
+    });
+};
+
+const me = (req, res) => res.status(200).json({ type: "success", user: req.user.toPublic() });
 
 const refreshToken = async (req, res) => {
-    try {
-        const {refresh_token} = req.body;
-        if(!refresh_token){
-            return res.status(400).json({type:"error", message:"Refresh token is required"});
-        }
-        const {user:token_user, type} = verifyToken(refresh_token);
-        if(type !== "refresh"){
-            return res.status(401).json({type:"error", message:"Invalid token"});
-        }
-        const userExists = await user.findById(token_user.id);
-        if(!userExists){
-            return res.status(404).json({type:"error", message:"User not found"});
-        }
-        const access_token = generateAccessToken(userExists);
-        return res.status(200).json({type:"success", access_token});
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({type:"error", message:"Internal server error"});
+    const payload = verifyToken(req.body.refresh_token, "refresh");
+    const user = payload && await User.findById(payload.user.id);
+    if (!user || !isCurrent(payload, user)) {
+        throw new HttpError(401, "Invalid or expired refresh token");
     }
-}
+    return res.status(200).json({ type: "success", access_token: generateAccessToken(user) });
+};
 
 module.exports = {
     login,
     register,
     verify,
+    resendVerification,
     me,
-    refreshToken
-}
+    refreshToken,
+};
