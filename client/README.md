@@ -1,27 +1,40 @@
-# Client
+# Shortly client
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.0.6.
+Angular 18 (standalone components), Tailwind CSS 3 and daisyUI 4.
 
-## Development server
+## Setup
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+```sh
+npm install
+npm start
+```
 
-## Code scaffolding
+`npm start` serves the app on http://localhost:4200 and expects the API on http://localhost:3000.
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## Scripts
 
-## Build
+| Command | What it does |
+| --- | --- |
+| `npm start` | Dev server with the development configuration |
+| `npm run build` | Production build in `dist/client` |
+| `npm run watch` | Development build, rebuilt on every change |
+| `npm test` | Unit tests in watch mode |
+| `npx ng test --watch=false --browsers=ChromeHeadless` | Unit tests, once and without a window |
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+The tests mock every request, they don't need a running API.
 
-## Running unit tests
+## Environments
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+The API address is set in `src/environment`:
 
-## Running end-to-end tests
+- `environment.development.ts`: local API, used by `npm start`, `npm run watch` and the tests.
+- `environment.ts`: **production** API, used by `npm run build`. A production build served locally talks to the live service.
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+`BASE_URL` is the API root and `BACKEND_URL` the origin of the short links.
 
-## Further help
+## Structure
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- `src/app/app.routes.ts`: public pages. `authenticated.routes.ts`: pages behind the login, loaded lazily.
+- `src/app/interceptors`: adds the access token to API requests, refreshes it on a 401 and retries.
+- `src/app/services`, `src/app/helpers`: API access, session, guards, validators, error messages.
+- `src/app/testing.ts`: helpers shared by the specs.
