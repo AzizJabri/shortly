@@ -1,18 +1,20 @@
 const router = require("express").Router()
-const {createLink, getLinks, deleteLink, getLink, updateLink, generateQRCode } = require("../controllers/links")
-const { isPremium } = require("../middlewares/isPremium")
-const {limiter} = require("../utils/limiter")
+const {createLink, getLinks, deleteLink, bulkDeleteLinks, getLink, updateLink, generateQRCode} = require("../controllers/links")
+const {isPremium} = require("../middlewares/isPremium")
+const {asyncHandler} = require("../middlewares/errors")
 
-router.post("/", limiter, createLink)
+router.post("/", asyncHandler(createLink))
 
-router.get("/", getLinks)
+router.get("/", asyncHandler(getLinks))
 
-router.delete("/:id", deleteLink)
+router.post("/bulk-delete", asyncHandler(bulkDeleteLinks))
 
-router.get("/:id", getLink)
+router.delete("/:id", asyncHandler(deleteLink))
 
-router.patch("/:id", updateLink)
+router.get("/:id", asyncHandler(getLink))
 
-router.get("/:id/qr", isPremium, generateQRCode)
+router.patch("/:id", asyncHandler(updateLink))
+
+router.get("/:id/qr", isPremium, asyncHandler(generateQRCode))
 
 module.exports = router

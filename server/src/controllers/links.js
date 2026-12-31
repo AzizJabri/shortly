@@ -1,261 +1,110 @@
-const Link = require('../models/Link')
-const Click = require('../models/Click')
-const AnonymousLink = require('../models/AnonymousLink');
-const {generateUrl} = require('../utils/urlUtils');
-const uuid = require('uuid');
 const QRCode = require('qrcode');
-const {CLIENT_URL} = require("../configs");
+const Link = require('../models/Link');
+const { PUBLIC_URL } = require('../configs');
+const { HttpError } = require('../utils/httpError');
+const { createWithUniqueCode, isCode } = require('../utils/urlUtils');
+const { parseLongUrl, parseTitle, parsePositiveInt, escapeRegex } = require('../utils/validation');
+const { getDailyLimit, reserveCreation, cancelCreation } = require('../utils/quota');
+const { deleteLinks } = require('../utils/deleteLinks');
+
+const DEFAULT_PAGE_SIZE = 10;
+const MAX_PAGE_SIZE = 100;
+const MAX_BULK_DELETE = 100;
+
+// Finds one of the caller's links. Somebody else's link is "not found" too.
+const findOwnLink = async (req) => {
+    const { id } = req.params;
+    const link = isCode(id) && await Link.findOne({ short_url: id, user: req.user._id });
+    if (!link) {
+        throw new HttpError(404, "Link not found");
+    }
+    return link;
+};
 
 const createLink = async (req, res) => {
-    try {
+    const title = parseTitle(req.body.title);
+    const long_url = parseLongUrl(req.body.long_url);
 
-        const linksLast24Hours = await Link.find({ user: req.user._id, createdAt: { $gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } });
-        console.log(linksLast24Hours.length, req.user.plan)
-        if (linksLast24Hours.length >= 5 && req.user.plan != "premium") {
-            return res.status(400).json({ type: "error", message: "You can only create 5 links per day, Upgrade to premium to unlock unlimited links!" });
-        }
-
-        const { title, long_url } = req.body;
-        if (!title || !long_url) {
-            return res.status(400).json({ type: "error", message: "Title and URL are required" });
-        }
-        const generateUniqueUrl = async () => {
-            let short_url;
-            let existingLink;
-            do {
-                short_url = generateUrl(6);
-                existingLink = await Link.findOne({ short_url });
-            } while (existingLink);
-            return short_url;
-        };
-
-        const short_url = await generateUniqueUrl();
-
-        const newLink = new Link({
-            title,
-            long_url,
-            short_url,
-            user: req.user._id
-        });
-
-        await newLink.save();
-        return res.status(201).json({ type: "success", message: "Link created successfully", link: newLink });
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({ type: "error", message: "Internal server error" });
+    const isLimited = getDailyLimit(req.user) !== null;
+    const reservation = isLimited ? await reserveCreation(req.user) : null;
+    if (isLimited && !reservation) {
+        throw new HttpError(429, "You can only create 5 links per day, Upgrade to premium to unlock unlimited links!", "DAILY_LIMIT_REACHED");
     }
-}
 
-const createAnonymousLink = async (req, res) => {
+    let link;
     try {
-        const { long_url } = req.body;
-        if (!long_url) {
-            return res.status(400).json({ type: "error", message: "URL is required" });
-        }
-
-        var session_id;
-        try{
-            session_id = req.headers.cookie.split(";").find(c => c.includes("session")).split('=')[1];
-            const anonymousLinks = await AnonymousLink.find({ session: session_id });
-            if(anonymousLinks.length >= 1){
-                return res.status(400).json({ type: "error", message: "You can only create 1 anonymous link per session, create an account to upgrade" });
-            }
-        }catch{
-            session_id = uuid.v4();
-        }
-
-        const generateUniqueUrl = async () => {
-            let short_url;
-            let existingLink;
-            do {
-                short_url = generateUrl(6);
-                existingLink = await AnonymousLink.findOne({ short_url }) || await Link.findOne({ short_url });
-            } while (existingLink);
-            return short_url;
-        };
-
-        const short_url = await generateUniqueUrl();
-        
-
-        const newLink = new AnonymousLink({
-            long_url,
-            short_url,
-            session: session_id
-        });
-        res.cookie('session', session_id, { maxAge: 86400000, httpOnly: true });
-        await newLink.save();
-        return res.status(201).json({ type: "success", message: "Link created successfully", link: newLink });
+        link = await createWithUniqueCode(Link, { title, long_url, user: req.user._id });
     } catch (error) {
-        console.log(error);
-        return res.status(500).json({ type: "error", message: "Internal server error" });
+        if (reservation) await cancelCreation(req.user, reservation);
+        throw error;
     }
-}
+    return res.status(201).json({ type: "success", message: "Link created successfully", link });
+};
 
 const getLinks = async (req, res) => {
-    try {
-        const { search = "", page = 1, limit = 10 } = req.query;
-        const pageNumber = parseInt(page);
-        const limitNumber = parseInt(limit);
-
-        // Find all links for the user
-        const links = await Link.find({ user: req.user.id }).sort({ createdAt: -1 });
-
-        // Filter links based on the search query
-        const filteredLinks = links.filter(link => link.title.toLowerCase().includes(search.toLowerCase()));
-
-        // Calculate pagination details
-        const startIndex = (pageNumber - 1) * limitNumber;
-        const endIndex = pageNumber * limitNumber;
-        const paginatedLinks = filteredLinks.slice(startIndex, endIndex);
-
-        return res.status(200).json({ 
-            type: "success", 
-            links: paginatedLinks,
-            currentPage: pageNumber,
-            totalPages: Math.ceil(filteredLinks.length / limitNumber),
-            totalLinks: filteredLinks.length
-        });
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({ type: "error", message: "Internal server error" });
+    const { search = "" } = req.query;
+    if (typeof search !== "string") {
+        throw new HttpError(400, "Search must be a text");
     }
+    const limit = Math.min(parsePositiveInt(req.query.limit, DEFAULT_PAGE_SIZE), MAX_PAGE_SIZE);
+
+    const filter = { user: req.user._id };
+    if (search.trim()) {
+        filter.title = { $regex: escapeRegex(search.trim()), $options: "i" };
+    }
+
+    const totalLinks = await Link.countDocuments(filter);
+    const totalPages = Math.max(1, Math.ceil(totalLinks / limit));
+    const currentPage = Math.min(parsePositiveInt(req.query.page, 1), totalPages);
+    const links = await Link.find(filter)
+        .sort({ createdAt: -1, _id: -1 })
+        .skip((currentPage - 1) * limit)
+        .limit(limit);
+
+    return res.status(200).json({ type: "success", links, currentPage, totalPages, totalLinks });
 };
 
 const getLink = async (req, res) => {
-    try {
-        const { id } = req.params;
-        if (!id) {
-            return res.status(400).json({ type: "error", message: "ID is required" });
-        }
-        const link = await Link.findOne({ short_url: id, user: req.user.id });
-        if (!link) {
-            return res.status(404).json({ type: "error", message: "Link not found" });
-        }
-        return res.status(200).json({ type: "success", link });
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({ type: "error", message: "Internal server error" });
-    }
-}
+    const link = await findOwnLink(req);
+    return res.status(200).json({ type: "success", link });
+};
 
 const updateLink = async (req, res) => {
-    try {
-        const { id } = req.params;
-        if (!id) {
-            return res.status(400).json({ type: "error", message: "ID is required" });
-        }
-        const link = await Link.findOne({ short_url: id, user: req.user.id });
-        if (!link) {
-            return res.status(404).json({ type: "error", message: "Link not found" });
-        }
-        const { title, long_url } = req.body;
-        if (!title || !long_url) {
-            return res.status(400).json({ type: "error", message: "Title and URL are required" });
-        }
-        link.title = title;
-        link.long_url = long_url;
-        await link.save();
-        return res.status(200).json({ type: "success", message: "Link updated successfully", link });
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({ type: "error", message: "Internal server error" });
-    }
-}
-
-const getAnonymousLinks = async (req, res) => {
-    try {
-        let session_id;
-        try{
-            session_id = req.headers.cookie.split(";").find(c => c.includes("session")).split('=')[1];
-        }catch{
-            return res.status(200).json({ type: "success", links: [] });
-        }
-        let links = await AnonymousLink.find({ session: session_id });
-        links.forEach(link => link.ip = undefined);
-        return res.status(200).json({ type: "success", links });
-    }
-    catch (error) {
-        console.log(error);
-        return res.status(500).json({ type: "error", message: "Internal server error" });
-    }
-}
+    const link = await findOwnLink(req);
+    link.title = parseTitle(req.body.title);
+    link.long_url = parseLongUrl(req.body.long_url);
+    await link.save();
+    return res.status(200).json({ type: "success", message: "Link updated successfully", link });
+};
 
 const deleteLink = async (req, res) => {
-    try {
-        const { id } = req.params;
-        if (!id) {
-            return res.status(400).json({ type: "error", message: "ID is required" });
-        }
-        const link = await Link.findOneAndDelete({ short_url: id, user: req.user.id });
-        if (!link) {
-            return res.status(404).json({ type: "error", message: "Link not found" });
-        }
-        return res.status(200).json({ type: "success", message: "Link deleted successfully" });
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({ type: "error", message: "Internal server error" });
-    }
-}
+    const link = await findOwnLink(req);
+    await deleteLinks({ _id: link._id });
+    return res.status(200).json({ type: "success", message: "Link deleted successfully" });
+};
 
-const visitLink = async (req, res) => {
-    try {
-        const { id } = req.params;
-        if (!id) {
-            return res.status(400).json({ type: "error", message: "ID is required" });
-        }
-        const link = await Link.findOne({ short_url: id }) || await AnonymousLink.findOne({ short_url: id });
-        if (!link) {
-            return res.status(404).json({ type: "error", message: "Link not found" });
-        }
-        //increment totalVisits if link is not anonymous
-        if (link instanceof Link) {
-            link.totalVisits++;
-            await link.save();
-        }
-
-        const newClick = new Click({
-            link: link._id,
-            ipAddress: req.ip,
-            userAgent: req.headers['user-agent'],
-            referer: req.headers['referer'] || "Direct",
-            platform: req.headers['sec-ch-ua-platform'] || "Unknown",
-        });
-        await newClick.save();
-        return res.redirect(link.long_url);
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({ type: "error", message: "Internal server error" });
+const bulkDeleteLinks = async (req, res) => {
+    const { ids } = req.body;
+    if (!Array.isArray(ids) || ids.length < 1 || ids.length > MAX_BULK_DELETE || !ids.every((id) => typeof id === "string")) {
+        throw new HttpError(400, `ids must be a list of 1 to ${MAX_BULK_DELETE} short urls`);
     }
-}
+    const deleted = await deleteLinks({ short_url: { $in: ids }, user: req.user._id });
+    return res.status(200).json({ type: "success", message: "Links deleted successfully", deleted });
+};
 
 const generateQRCode = async (req, res) => {
-    try {
-        const { id } = req.params;
-        if (!id) {
-            return res.status(400).json({ type: "error", message: "ID is required" });
-        }
-        const link = await Link.findOne({ short_url: id });
-        if (!link) {
-            return res.status(404).json({ type: "error", message: "Link not found" });
-        }
-        const qrCode = await QRCode.toDataURL(`${req.headers.host}/${link.short_url}`);
-        return res.status(200).json({ type: "success", qrCode });
-    } catch (error) {
-        console.log(error);
-        return res.status(500).json({ type: "error", message: "Internal server error" });
-    }
-}
-
-
+    const link = await findOwnLink(req);
+    const baseUrl = PUBLIC_URL || `${req.protocol}://${req.get("host")}`;
+    const qrCode = await QRCode.toDataURL(`${baseUrl}/${link.short_url}`);
+    return res.status(200).json({ type: "success", qrCode });
+};
 
 module.exports = {
     createLink,
     getLinks,
-    deleteLink,
-    visitLink,
-    createAnonymousLink,
-    getAnonymousLinks,
     getLink,
     updateLink,
-    generateQRCode
-}
+    deleteLink,
+    bulkDeleteLinks,
+    generateQRCode,
+};
