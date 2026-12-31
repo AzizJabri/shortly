@@ -1,17 +1,13 @@
 import { Component } from '@angular/core';
-import {  RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { DashboardNavComponent } from '../../components/dashboard-nav/dashboard-nav.component';
-import { AuthService } from '../../services/auth.service';
 
-
+/** Layout of the pages behind authGuard. */
 @Component({
-  selector: 'app-dashboard',
+  selector: 'app-dashboard-layout',
   standalone: true,
   imports: [RouterOutlet, DashboardNavComponent, RouterLink, RouterLinkActive],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })
-export class DashboardComponent {
-  constructor(public authService: AuthService) { }
-
-}
+export class DashboardComponent {}

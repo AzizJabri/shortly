@@ -1,22 +1,15 @@
+import { AsyncPipe } from '@angular/common';
 import { Component } from '@angular/core';
-import { AuthService } from '../../services/auth.service';
-
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [AsyncPipe, RouterLink, RouterLinkActive],
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.scss'
 })
 export class NavbarComponent {
-  title = 'Shortly.tn';
-  isOpen = false;
-
-  constructor(public authService: AuthService) { }
-
-  toggleNavbar() {
-    this.isOpen = !this.isOpen;
-  }
+  constructor(public authService: AuthService) {}
 }

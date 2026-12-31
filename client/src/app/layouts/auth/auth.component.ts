@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Router, RouterOutlet } from '@angular/router';
+import { RouterOutlet } from '@angular/router';
 import { FooterComponent } from '../../components/footer/footer.component';
 
 @Component({
@@ -9,6 +9,4 @@ import { FooterComponent } from '../../components/footer/footer.component';
   templateUrl: './auth.component.html',
   styleUrl: './auth.component.scss'
 })
-export class AuthComponent {
-  
-}
+export class AuthComponent {}

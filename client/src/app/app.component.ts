@@ -1,20 +1,32 @@
+import { AsyncPipe } from '@angular/common';
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { NavbarComponent } from './components/navbar/navbar.component';
-import { FooterComponent } from './components/footer/footer.component';
-import { AuthService } from './services/auth.service';
-
+import { map, of, startWith, switchMap, timer } from 'rxjs';
 import { AlertComponent } from './components/alert/alert.component';
+import { AuthService } from './services/auth.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, NavbarComponent, FooterComponent, AlertComponent],
+  imports: [RouterOutlet, AsyncPipe, AlertComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
 export class AppComponent {
+  /** While the session is loading: the text to show, after a while the backend is probably waking up. */
+  readonly loading$ = this.authService.user$.pipe(
+    switchMap(user =>
+      user === undefined
+        ? timer(3000).pipe(
+            map(() => 'Please wait while our backend is starting...'),
+            startWith(''),
+            map(text => ({ text }))
+          )
+        : of(null)
+    )
+  );
 
-  constructor(public authService: AuthService) {}
-  title = 'Shortly';
+  constructor(private authService: AuthService) {
+    this.authService.loadUser().subscribe();
+  }
 }

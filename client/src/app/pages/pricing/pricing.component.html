@@ -92,7 +92,7 @@
                 </ul>
                 <!-- Button -->
                 <div class="mt-auto">
-                    <a class="btn btn-primary btn-wide" routerLink="/auth/login">Get Started</a>
+                    <a class="btn btn-primary btn-wide" routerLink="/auth/login" [queryParams]="{ next: '/plans' }">Get Started</a>
                 </div>
             </div>
         </div>

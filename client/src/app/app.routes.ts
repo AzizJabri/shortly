@@ -1,92 +1,66 @@
-import { RouterOutlet, Routes } from '@angular/router';
-import { HomeComponent } from './pages/home/home.component';
-import { AboutComponent } from './pages/about/about.component';
-import { PricingComponent } from './pages/pricing/pricing.component';
+import { Routes } from '@angular/router';
+import { authGuard } from './helpers/auth.guard';
+import { noAuthGuard } from './helpers/no-auth.guard';
 import { AuthComponent } from './layouts/auth/auth.component';
-import { LoginComponent } from './pages/login/login.component';
-import { RegisterComponent } from './pages/register/register.component';
-import { DashboardComponent } from './pages/dashboard/dashboard.component';
 import { MainComponent } from './layouts/main/main.component';
-import { AuthGuard } from './helpers/auth.guard';
-import { NoAuthGuard } from './helpers/no-auth.guard';
-import { DashboardComponent as DashboardLayout } from './layouts/dashboard/dashboard.component';
-import { VerifyComponent } from './pages/verify/verify.component';
-import { CreateComponent } from './pages/links/create/create.component';
-import { UpdateComponent } from './pages/links/update/update.component';
+import { AboutComponent } from './pages/about/about.component';
+import { HomeComponent } from './pages/home/home.component';
 import { NotFoundComponent } from './pages/not-found/not-found.component';
-import { ListComponent } from './pages/links/list/list.component';
+import { PricingComponent } from './pages/pricing/pricing.component';
 
-//register routes
 export const routes: Routes = [
-    {
-        path: '',
-        component: MainComponent,
-        children: [
-            {
-                path: '',
-                component: HomeComponent
-            },
-            {
-                path: 'about',
-                component: AboutComponent
-            },
-            {
-                path: 'pricing',
-                component: PricingComponent
-            },
-        ]
-    },
-    {
-        path: 'auth',
-        component: AuthComponent,
-        canActivate: [NoAuthGuard],
-        children: [
-            {
-                path: 'login',
-                component: LoginComponent
-            },
-            {
-                path: 'register',
-                component: RegisterComponent
-            },
-            {
-                path: 'verify',
-                component: VerifyComponent
-            }
-        ]
-    },
-    {
-        path: '',
-        component: DashboardLayout,
-        canActivate: [AuthGuard],
-        children: [
-            {
-                path: 'dashboard',
-                component: DashboardComponent
-            },
-            {
-                path: 'links',
-                children: [
-                    {
-                        path: '',
-                        component: ListComponent
-                    },
-                    {
-                        path: 'new',
-                        component: CreateComponent
-                    },
-                    {
-                        path: 'edit/:id',
-                        component: UpdateComponent
-                    }
-                ]
-            },
-        ]
-    },
-    
-    {
-        path: '**',
-        component: NotFoundComponent
-    }
-
+  {
+    path: '',
+    component: MainComponent,
+    children: [
+      { path: '', title: 'Shortly', component: HomeComponent },
+      { path: 'about', title: 'About | Shortly', component: AboutComponent },
+      { path: 'pricing', title: 'Pricing | Shortly', component: PricingComponent }
+    ]
+  },
+  {
+    path: 'auth',
+    component: AuthComponent,
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'login' },
+      {
+        path: 'login',
+        title: 'Login | Shortly',
+        canActivate: [noAuthGuard],
+        loadComponent: () => import('./pages/login/login.component').then(m => m.LoginComponent)
+      },
+      {
+        path: 'register',
+        title: 'Register | Shortly',
+        canActivate: [noAuthGuard],
+        loadComponent: () => import('./pages/register/register.component').then(m => m.RegisterComponent)
+      },
+      // The pages opened from emails work whether or not the visitor is logged in.
+      {
+        path: 'verify',
+        title: 'Verify your email | Shortly',
+        loadComponent: () => import('./pages/verify/verify.component').then(m => m.VerifyComponent)
+      },
+      {
+        path: 'forgot-password',
+        title: 'Forgot password | Shortly',
+        loadComponent: () =>
+          import('./pages/forgot-password/forgot-password.component').then(m => m.ForgotPasswordComponent)
+      },
+      {
+        path: 'reset-password',
+        title: 'Reset password | Shortly',
+        loadComponent: () =>
+          import('./pages/reset-password/reset-password.component').then(m => m.ResetPasswordComponent)
+      }
+    ]
+  },
+  // The backend redirects unknown short links here. Listed first so that it doesn't load the lazy routes below.
+  { path: 'not-found', title: 'Page not found | Shortly', component: NotFoundComponent },
+  {
+    path: '',
+    canActivate: [authGuard],
+    loadChildren: () => import('./authenticated.routes').then(m => m.routes)
+  },
+  { path: '**', title: 'Page not found | Shortly', component: NotFoundComponent }
 ];

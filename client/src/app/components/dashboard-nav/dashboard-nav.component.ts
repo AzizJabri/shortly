@@ -1,32 +1,35 @@
+import { AsyncPipe } from '@angular/common';
 import { Component } from '@angular/core';
-import { AuthService } from '../../services/auth.service';
-import { User } from '../../models/user';
-
-import {  Router, RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AlertService } from '../../services/alert.service';
+import { AuthService } from '../../services/auth.service';
 import { StatsService } from '../../services/stats.service';
-import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-dashboard-nav',
   standalone: true,
-  imports: [RouterLink],
+  imports: [AsyncPipe, RouterLink],
   templateUrl: './dashboard-nav.component.html',
   styleUrl: './dashboard-nav.component.scss'
 })
 export class DashboardNavComponent {
-  user!: User | null | undefined;
-  remaining : number;
-  
-  constructor(public authService : AuthService, private router : Router, private alertService : AlertService, public statsService : StatsService){
-    this.authService.user$.subscribe(x => this.user = x);
-    this.remaining = statsService.remaining;
-  } 
+  constructor(
+    public authService: AuthService,
+    public statsService: StatsService,
+    private router: Router,
+    private alertService: AlertService
+  ) {}
 
-  logout(){
+  /** daisyUI dropdowns stay open for as long as something inside them has the focus. */
+  closeMenu(): void {
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+  }
+
+  logout(): void {
     this.authService.logout();
     this.alertService.success('Logged out successfully', { keepAfterRouteChange: true });
     this.router.navigate(['/auth/login']);
   }
-
 }
