@@ -1,78 +1,58 @@
-import { Component, OnInit } from '@angular/core';
-import { first } from 'rxjs';
-import { RegisterRequest } from '../../models/requests/register-request';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AuthService } from '../../services/auth.service';
-import { CommonModule } from '@angular/common';
+import { Component, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { FieldErrorComponent } from '../../components/field-error/field-error.component';
+import { NewPasswordFieldsComponent } from '../../components/new-password-fields/new-password-fields.component';
+import { errorMessage } from '../../helpers/error-message';
+import { mustMatch, strongPassword } from '../../helpers/validators';
 import { AlertService } from '../../services/alert.service';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule,FormsModule, ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, FieldErrorComponent, NewPasswordFieldsComponent],
   templateUrl: './register.component.html',
   styleUrl: './register.component.scss'
 })
-export class RegisterComponent implements OnInit {
-  form!: FormGroup;
+export class RegisterComponent {
+  readonly form = inject(NonNullableFormBuilder).group(
+    {
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required, strongPassword]],
+      confirmPassword: ['', Validators.required]
+    },
+    { validators: mustMatch('password', 'confirmPassword') }
+  );
   loading = false;
   submitted = false;
 
-  constructor(
-      private formBuilder: FormBuilder,
-      private route: ActivatedRoute,
-      private router: Router,
-      private authService: AuthService,
-      private alertService : AlertService
-  ) {  }
+  private readonly destroyRef = inject(DestroyRef);
 
-  ngOnInit() {
-    this.form = this.formBuilder.group({
-        email: ['',  Validators.compose([Validators.required, Validators.email])],
-        password: ['', Validators.compose([Validators.required, Validators.minLength(6)])],
-        confirmPassword: ['', Validators.required]
-
-    });
-  }
-
-  // Custom validator to check if passwords match
-  private passwordsMatchValidator(form: FormGroup) {
-    const password = form.get('password');
-    const confirmPassword = form.get('confirmPassword');
-    return password && confirmPassword && password.value === confirmPassword.value ? null : { passwordsNotMatch: true };
-  }
-
-  // Convenience getter for easy access to form fields
-  get f() { return this.form.controls; }
+  constructor(private router: Router, private authService: AuthService, private alertService: AlertService) {}
 
   onSubmit(): void {
     this.submitted = true;
-
-    // Stop here if form is invalid
-    if (this.form.invalid) {
+    if (this.form.invalid || this.loading) {
       return;
     }
-
+    const { email, password } = this.form.getRawValue();
     this.loading = true;
-    const payload: RegisterRequest = {
-      email: this.f['email'].value, 
-      password: this.f['password'].value
-  };
-    this.authService.register(payload)
-        .pipe(first())
-        .subscribe({
-          next: () => {
-            this.alertService.success('Registration successful, check you email for verification link!', { keepAfterRouteChange: true });
-            this.router.navigateByUrl('/auth/login');
-          },
-          error: error => {
-            this.loading = false;
-            this.alertService.error(error.error.message);
-            setTimeout(() => {
-              this.alertService.clear();
-            }, 5000);
-          }
-        });
+    this.authService
+      .register({ email, password })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.alertService.success('Registration successful, check your email for the verification link!', {
+            keepAfterRouteChange: true
+          });
+          this.router.navigateByUrl('/auth/login');
+        },
+        error: (error: unknown) => {
+          this.loading = false;
+          this.alertService.error(errorMessage(error));
+        }
+      });
   }
 }

@@ -1,28 +1,26 @@
-@if (isLoading) {
-  <span class="loading loading-ring loading-lg text-primary"></span>
-}
-
-@if (!isLoading && isSuccessful) {
-  <div>
+@switch (state) {
+  @case ('loading') {
+    <span class="loading loading-ring loading-lg text-primary" role="status" aria-label="Verifying your email"></span>
+  }
+  @case ('verified') {
     <div class="flex flex-col items-center justify-center h-screen">
-      <div class="flex flex-col items-center justify-center">
-        <img src="assets/valid.svg" alt="verified" class="w-12 h-12" />
-        <h1 class="text-2xl font-bold text-success mt-4">Email Verified</h1>
+      <img src="assets/valid.svg" alt="" class="w-12 h-12" />
+      <h1 class="text-2xl font-bold text-success mt-4">Email Verified</h1>
+      @if (authService.user$ | async) {
+        <a routerLink="/dashboard" class="btn btn-success btn-wide rounded-full mt-4">Go to the dashboard</a>
+      } @else {
         <p class="text-base text-center text-success mt-2">You can now login to your account</p>
-        <a href="/auth/login" class="btn btn-success btn-wide rounded-full mt-4">Login</a>
-      </div>
+        <a routerLink="/auth/login" class="btn btn-success btn-wide rounded-full mt-4">Login</a>
+      }
     </div>
-  </div>
-}
-
-@if (!isLoading && !isSuccessful) {
-  <div>
-    <div class="flex flex-col items-center justify-center h-screen">
-      <div class="flex flex-col items-center justify-center">
-        <img src="assets/invalid.svg" alt="invalid" class="w-12 h-12 fill-white" />
-        <h1 class="text-2xl font-bold text-error mt-4">Invalid Token</h1>
-        <p class="text-base text-center text-error mt-2">The token you provided is either invalid or has expired</p>
-      </div>
+  }
+  @case ('failed') {
+    <div class="flex flex-col items-center justify-center h-screen w-full max-w-lg px-4">
+      <img src="assets/invalid.svg" alt="" class="w-12 h-12 fill-white" />
+      <h1 class="text-2xl font-bold text-error mt-4">Verification failed</h1>
+      <p class="text-base text-center text-error mt-2" role="alert">{{ error }}</p>
+      <app-resend-verification class="w-full mt-8" />
+      <a routerLink="/auth/login" class="link mt-6">Back to login</a>
     </div>
-  </div>
+  }
 }

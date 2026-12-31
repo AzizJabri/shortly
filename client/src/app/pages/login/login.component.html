@@ -6,49 +6,44 @@
     </ul>
   </div>
   <div class="w-full max-w-lg bg-base-200 p-8 rounded-lg shadow-lg">
-    <h4 class="text-3xl font-bold mb-6 text-white text-center">Login</h4>
+    <h1 class="text-3xl font-bold mb-6 text-white text-center">Login</h1>
     <p class="mb-6">Enter your email below to login to your account.</p>
-    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
       <div class="mb-4">
-        <label class="label">
+        <label class="label" for="email">
           <span class="text-white">Email</span>
         </label>
-        <input type="email" placeholder="name@example.com" formControlName="email" class="input input-bordered w-full" [ngClass]="{ 'input-error': submitted && f['email'].errors }" />
-        @if (submitted && f['email'].errors) {
-          <div class="text-error mt-1">
-            @if (f['email'].errors['required']) {
-              <span>Email is required</span>
-            }
-            @if (f['email'].errors['email']) {
-              <span>Invalid email address</span>
-            }
-          </div>
-        }
+        <input id="email" type="email" autocomplete="email" placeholder="name@example.com" formControlName="email" class="input input-bordered w-full"
+          [class.input-error]="submitted && form.controls.email.invalid"
+          [attr.aria-invalid]="submitted && form.controls.email.invalid" aria-describedby="email-error" />
+        <app-field-error id="email-error" label="Email" [control]="form.controls.email" [show]="submitted" />
       </div>
       <div class="mb-4">
-        <label class="label">
+        <label class="label" for="password">
           <span class="text-white">Password</span>
         </label>
-        <input type="password" formControlName="password" class="input input-bordered w-full" [ngClass]="{ 'input-error': submitted && f['password'].errors }" />
-        @if (submitted && f['password'].errors) {
-          <div class="text-error mt-1">
-            @if (f['password'].errors['required']) {
-              <span>Password is required</span>
-            }
-          </div>
-        }
+        <input id="password" type="password" autocomplete="current-password" formControlName="password" class="input input-bordered w-full"
+          [class.input-error]="submitted && form.controls.password.invalid"
+          [attr.aria-invalid]="submitted && form.controls.password.invalid" aria-describedby="password-error" />
+        <app-field-error id="password-error" label="Password" [control]="form.controls.password" [show]="submitted" />
+        <a routerLink="/auth/forgot-password" class="link text-sm mt-2 inline-block">Forgot your password?</a>
       </div>
       <div class="flex justify-between items-center mt-6 flex-col">
-        <button [disabled]="loading" class="btn btn-primary w-full mb-6">
+        <button type="submit" [disabled]="loading" class="btn btn-primary w-full mb-6">
           @if (loading) {
             <span class="loading loading-spinner"></span>
           }
           Login
         </button>
         <span class="text-white">Don't have an account? <a [routerLink]="['/auth/register']" class="link">Sign up</a>
-      </span>
-
-    </div>
-  </form>
-</div>
+        </span>
+      </div>
+    </form>
+    @if (unverifiedEmail) {
+      <section class="mt-6 pt-6 border-t border-base-300">
+        <p class="mb-2">Your email address isn't verified yet. Open the link we sent you, or ask for a new one.</p>
+        <app-resend-verification [initialEmail]="unverifiedEmail" />
+      </section>
+    }
+  </div>
 </div>

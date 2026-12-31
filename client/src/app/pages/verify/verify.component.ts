@@ -1,51 +1,38 @@
+import { AsyncPipe } from '@angular/common';
 import { Component } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ResendVerificationComponent } from '../../components/resend-verification/resend-verification.component';
+import { errorMessage } from '../../helpers/error-message';
 import { AuthService } from '../../services/auth.service';
-import { ActivatedRoute, Router } from '@angular/router';
-import { first } from 'rxjs';
-import { AlertService } from '../../services/alert.service';
-
 
 @Component({
   selector: 'app-verify',
   standalone: true,
-  imports: [],
+  imports: [AsyncPipe, RouterLink, ResendVerificationComponent],
   templateUrl: './verify.component.html',
-  styleUrls: ['./verify.component.scss']
+  styleUrl: './verify.component.scss'
 })
 export class VerifyComponent {
-  token: string = '';
-  isLoading: boolean = true;
-  isSuccessful: boolean = false;
+  state: 'loading' | 'verified' | 'failed' = 'loading';
+  error = '';
 
-  constructor(
-    private authService: AuthService,
-    private router: Router,
-    private route: ActivatedRoute,
-    private alertService: AlertService
-  ) {
-    // Get the token from the URL
-    this.route.queryParams.subscribe(params => {
-      this.token = params['token'];
-      this.verify();
-    });
-  }
-
-  verify() {
-    this.authService.verify(this.token).pipe(first()).subscribe({
-      next: () => {
-        this.isSuccessful = true;
-        this.isLoading = false;
-        this.alertService.success('Account verified', { keepAfterRouteChange: true });
-      },
-      error: (error) => {
-        this.isSuccessful = false;
-        this.isLoading = false;
-        this.alertService.error(error.error.message, { keepAfterRouteChange: true });
-        setTimeout(() => {
-          this.alertService.clear();
-          this.router.navigate(['/auth/login']);
-        }, 5000);
-      }
-    });
+  constructor(public authService: AuthService, route: ActivatedRoute) {
+    const token = route.snapshot.queryParamMap.get('token');
+    if (!token) {
+      this.state = 'failed';
+      this.error = 'This verification link is incomplete';
+      return;
+    }
+    this.authService
+      .verify(token)
+      .pipe(takeUntilDestroyed())
+      .subscribe({
+        next: () => (this.state = 'verified'),
+        error: (error: unknown) => {
+          this.state = 'failed';
+          this.error = errorMessage(error);
+        }
+      });
   }
 }
