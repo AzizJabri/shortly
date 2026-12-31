@@ -1,32 +1,23 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators'; // Add this line
-import { AnonymousLink } from '../models/anonymous-link';
-import { AnonymousLinksResponse } from '../models/responses/anonymous-links-response';
-import {environment} from '../../environment/environment';
+import { environment } from '../../environment/environment';
+import { AnonymousLinkResponse, AnonymousLinksResponse } from '../models/responses/anonymous-links-response';
 
+/** Anonymous links belong to a session cookie that only the server reads and writes. */
 @Injectable({
   providedIn: 'root'
 })
 export class AnonymousLinkService {
-  BASE_URL = 'http://localhost:3000/api/v1';
-  constructor(private _client : HttpClient) { }
+  private readonly url = `${environment.BASE_URL}/anonymous`;
 
-  createAnonymousLink(long_url: string) {
-    
-    return this._client.post(`${environment.BASE_URL}/anonymous`, { long_url }, {
-      withCredentials: true
-    }).pipe( // Replace 'map' with 'pipe'
-      map((response: any) => { 
-        document.cookie = `session=${response.link.session}; max-age=86400; path=/`; // Add this line
-        return response;
-      })
-    );
+  constructor(private client: HttpClient) {}
+
+  createAnonymousLink(long_url: string): Observable<AnonymousLinkResponse> {
+    return this.client.post<AnonymousLinkResponse>(this.url, { long_url }, { withCredentials: true });
   }
 
-  getAnonymousLinks() : Observable<AnonymousLinksResponse> {
-    
-    return this._client.get<AnonymousLinksResponse>(`${environment.BASE_URL}/anonymous`,{withCredentials:true});
+  getAnonymousLinks(): Observable<AnonymousLinksResponse> {
+    return this.client.get<AnonymousLinksResponse>(this.url, { withCredentials: true });
   }
 }

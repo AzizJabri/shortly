@@ -1,40 +1,51 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import {environment} from '../../environment/environment';
-import { LinksResponse } from '../models/responses/links-response';
+import { Observable } from 'rxjs';
+import { environment } from '../../environment/environment';
 import { LinkResponse } from '../models/responses/link-response';
+import { BulkDeleteResponse, LinksResponse } from '../models/responses/links-response';
+import { MessageResponse } from '../models/responses/message-response';
 import { QrResponse } from '../models/responses/qr-response';
+
+/** Everywhere in this service, `id` is the link's short_url. */
 @Injectable({
   providedIn: 'root'
 })
 export class LinkService {
+  private readonly url = `${environment.BASE_URL}/links`;
 
-  constructor(private _client : HttpClient) { }
+  constructor(private client: HttpClient) {}
 
-  getLinks(search: string = '', page: number = 1, limit : number = 10) {
-    let params = new HttpParams().set('page', page).set('limit', limit).set('search', search);
-    return this._client.get<LinksResponse>(`${environment.BASE_URL}/links`,{params});
+  getLinks(search = '', page = 1, limit = 10): Observable<LinksResponse> {
+    const params = new HttpParams().set('page', page).set('limit', limit).set('search', search);
+    return this.client.get<LinksResponse>(this.url, { params });
   }
 
-  getLink(id: string) {
-    return this._client.get<LinkResponse>(`${environment.BASE_URL}/links/${id}`);
+  getLink(id: string): Observable<LinkResponse> {
+    return this.client.get<LinkResponse>(this.linkUrl(id));
   }
 
-  createLink(long_url : string, title : string) {
-    return this._client.post(`${environment.BASE_URL}/links`, { long_url, title });
-
+  createLink(long_url: string, title: string): Observable<LinkResponse> {
+    return this.client.post<LinkResponse>(this.url, { long_url, title });
   }
 
-  updateLink(id: string, long_url : string, title : string) {
-    return this._client.patch(`${environment.BASE_URL}/links/${id}`, { long_url, title
-    });
+  updateLink(id: string, long_url: string, title: string): Observable<LinkResponse> {
+    return this.client.patch<LinkResponse>(this.linkUrl(id), { long_url, title });
   }
 
-  deleteLink(id: string) {
-    return this._client.delete(`${environment.BASE_URL}/links/${id}`);
+  deleteLink(id: string): Observable<MessageResponse> {
+    return this.client.delete<MessageResponse>(this.linkUrl(id));
   }
 
-  generateQrCode(id: string) {
-    return this._client.get<QrResponse>(`${environment.BASE_URL}/links/${id}/qr`);
+  deleteLinks(ids: string[]): Observable<BulkDeleteResponse> {
+    return this.client.post<BulkDeleteResponse>(`${this.url}/bulk-delete`, { ids });
+  }
+
+  generateQrCode(id: string): Observable<QrResponse> {
+    return this.client.get<QrResponse>(`${this.linkUrl(id)}/qr`);
+  }
+
+  private linkUrl(id: string): string {
+    return `${this.url}/${encodeURIComponent(id)}`;
   }
 }

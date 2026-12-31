@@ -1,45 +1,61 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import {environment} from '../../environment/environment';
-import { StatsResponse } from '../models/responses/stats-response';
-import { Observable, of, Subject } from 'rxjs';
+import {
+  catchError, distinctUntilChanged, map, Observable, of, shareReplay, startWith, Subject, switchMap
+} from 'rxjs';
+import { environment } from '../../environment/environment';
+import {
+  ClicksResponse, LinkStatsResponse, StatsRange, StatsResponse, TodayResponse
+} from '../models/responses/stats-response';
+import { AuthService } from './auth.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class StatsService {
-  remaining : number = 0;
-  remainingChange : Subject<number> = new Subject<number>();
+  private readonly url = `${environment.BASE_URL}/stats`;
+  private readonly reloadToday = new Subject<void>();
 
-  constructor(private _client : HttpClient) { 
-    this.remainingChange.subscribe((remaining) => {
-      this.remaining = remaining;
-    });
+  /** Daily quota of the logged in user, null while it is unknown. */
+  readonly today$: Observable<TodayResponse | null> = this.authService.user$.pipe(
+    map(user => user?._id),
+    distinctUntilChanged(),
+    switchMap(userId =>
+      userId
+        ? this.reloadToday.pipe(
+            startWith(undefined),
+            switchMap(() => this.getLinksCreatedToday().pipe(catchError(() => of(null)))),
+            startWith(null)
+          )
+        : of(null)
+    ),
+    shareReplay({ bufferSize: 1, refCount: true })
+  );
 
-    this.initRemaining();
-    
+  constructor(private client: HttpClient, private authService: AuthService) {}
+
+  /** Call after creating or deleting links. */
+  refreshToday(): void {
+    this.reloadToday.next();
   }
 
-  initRemaining() {
-    this.getLinksCreatedToday().subscribe((data) => {
-      this.setRemainingLinks(data.links);
-    });
+  getStats(): Observable<StatsResponse> {
+    return this.client.get<StatsResponse>(this.url);
   }
 
-  setRemainingLinks(links : number) {
-    this.remainingChange.next(links);
+  getPremiumStats(): Observable<StatsResponse> {
+    return this.client.get<StatsResponse>(`${this.url}/premium`);
   }
 
-  getStats() {
-    return this._client.get<StatsResponse>(`${environment.BASE_URL}/stats`);
+  getLinksCreatedToday(): Observable<TodayResponse> {
+    return this.client.get<TodayResponse>(`${this.url}/today`);
   }
 
-  getPremiumStats() {
-    return this._client.get<StatsResponse>(`${environment.BASE_URL}/stats/premium`);
+  getClicks(days: StatsRange): Observable<ClicksResponse> {
+    return this.client.get<ClicksResponse>(`${this.url}/clicks`, { params: { days } });
   }
 
-  getLinksCreatedToday() {
-    return this._client.get<{type : string, links : number}>(`${environment.BASE_URL}/stats/today`);
+  getLinkStats(id: string, days: StatsRange): Observable<LinkStatsResponse> {
+    return this.client.get<LinkStatsResponse>(`${this.url}/links/${encodeURIComponent(id)}`, { params: { days } });
   }
-
 }
