@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
-const {client,getVerificationEmail} = require('../utils/mailer');
+
+// Email verification tokens. They expire after 12 hours.
+const TOKEN_TTL_SECONDS = 12 * 60 * 60;
 
 const tokenSchema = new mongoose.Schema({
     token: {
@@ -13,17 +15,11 @@ const tokenSchema = new mongoose.Schema({
     createdAt: {
         type: Date,
         default: Date.now,
-        expires: 43200
+        expires: TOKEN_TTL_SECONDS
     }
-});
-
-tokenSchema.pre('save', async function (next) {
-    if(this.isNew){
-        await client.beginSend(getVerificationEmail(this.email, this.token));
-    }
-    next();
 });
 
 const Token = mongoose.model('Token', tokenSchema);
 
 module.exports = Token;
+module.exports.TOKEN_TTL_SECONDS = TOKEN_TTL_SECONDS;

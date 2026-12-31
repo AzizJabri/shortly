@@ -31,7 +31,8 @@ const linkSchema = new mongoose.Schema({
     }
 });
 
-linkSchema.index({ short_url: 1 }, { unique: true });
+// Lists a user's links by date, and counts the recent ones.
+linkSchema.index({ user: 1, createdAt: -1 });
 
 const Link = mongoose.model('Link', linkSchema);
 

@@ -26,6 +26,9 @@ const clickSchema = new mongoose.Schema({
 });
 
 
+// Every statistic filters by link, then by date.
+clickSchema.index({ link: 1, timestamp: 1 });
+
 const Click = mongoose.model('Click', clickSchema);
 
 module.exports = Click;
