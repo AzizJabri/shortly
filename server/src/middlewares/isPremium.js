@@ -1,11 +1,10 @@
-const { verifyToken } = require("../utils/tokenUtils");
+const { HttpError } = require("../utils/httpError");
 
-
-const isPremium = async (req, res, next) => {
-    if(req.user.plan === "premium"){
+const isPremium = (req, res, next) => {
+    if (req.user.plan === "premium") {
         return next();
     }
-    return res.status(403).json({type:"error", message:"You are not authorized to access this resource"});
-}
+    next(new HttpError(403, "You are not authorized to access this resource"));
+};
 
-module.exports = {isPremium};
+module.exports = { isPremium };
