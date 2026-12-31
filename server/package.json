@@ -9,6 +9,7 @@
     "start": "cross-env NODE_ENV=production node index.js",
     "dev": "cross-env NODE_ENV=local nodemon index.js",
     "dev:memory": "node scripts/dev-memory.js",
+    "pretest": "node scripts/download-mongodb.js",
     "test": "cross-env NODE_ENV=test node --test"
   },
   "dependencies": {
