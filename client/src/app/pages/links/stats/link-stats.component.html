@@ -1,0 +1,38 @@
+<div class="px-4 md:px-12 py-5 min-h-screen">
+  <a routerLink="/links" class="link link-hover text-sm">Back to links</a>
+
+  @if (!isPremium) {
+    <app-upgrade-prompt message="Upgrade to premium to see the statistics of each link" />
+  } @else {
+    <h1 class="text-3xl font-bold text-white mt-4 break-words">{{ stats?.link?.title || 'Link statistics' }}</h1>
+    <div class="flex items-center gap-2 mt-2">
+      <a [href]="shortLink(id)" target="_blank" rel="noopener" class="link link-primary break-all">{{ shortLink(id) }}</a>
+      <app-copy-button [text]="shortLink(id)" buttonClass="btn-xs" />
+    </div>
+
+    <app-range-select class="block my-6" [days]="days" (daysChange)="load($event)" />
+
+    @if (error) {
+      <div class="bg-base-200 rounded-lg p-5 text-center" role="alert">
+        <p class="text-error mb-2">{{ error }}</p>
+        <button type="button" class="btn btn-sm" (click)="load(days)">Try again</button>
+      </div>
+    } @else if (stats) {
+      <div class="space-y-5" [class.opacity-50]="loading" [attr.aria-busy]="loading">
+        <section class="bg-base-200 rounded-lg p-5">
+          <h2 class="text-lg font-bold text-white mb-4">{{ periodClicks }} {{ periodClicks === 1 ? 'click' : 'clicks' }} in the last {{ stats.days }} days <span class="font-normal opacity-70">({{ stats.totalClicks }} since it was created)</span></h2>
+          <app-clicks-chart [series]="stats.series" />
+        </section>
+        <div class="grid gap-5 md:grid-cols-3">
+          <section class="bg-base-200 rounded-lg p-5 min-w-0"><app-breakdown heading="Referrers" [items]="stats.referers" /></section>
+          <section class="bg-base-200 rounded-lg p-5 min-w-0"><app-breakdown heading="Platforms" [items]="stats.platforms" /></section>
+          <section class="bg-base-200 rounded-lg p-5 min-w-0"><app-breakdown heading="Browsers" [items]="stats.browsers" /></section>
+        </div>
+      </div>
+    } @else {
+      <div class="flex justify-center py-16">
+        <span class="loading loading-spinner loading-lg text-primary" role="status" aria-label="Loading"></span>
+      </div>
+    }
+  }
+</div>

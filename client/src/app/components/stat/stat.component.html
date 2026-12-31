@@ -1,17 +1,22 @@
-
 <div class="stat">
-  <div class="stat-title">{{this.title}}</div>
-  <div class="stat-value">{{this.value}}</div>
-  @if (premium && !date) {
-    <div class="stat-desc" ngClass="{'stat-desc--premium': premium}">
-      @if (stat) {
-        <span [ngClass]="{'text-success': stat.percentage > 0, 'text-error': stat.percentage < 0}">
-          {{stat.percentage > 0 ? '↗' : '↘'}}{{stat.percentage}}%
-        </span>
+  <div class="stat-title">{{ title }}</div>
+  <div class="stat-value">{{ value }}</div>
+  @if (caption) {
+    <div class="stat-desc">{{ caption }}</div>
+  }
+  @if (change) {
+    <div class="stat-desc">
+      @switch (change.type) {
+        @case ('increase') {
+          <span class="text-success"><span class="sr-only">Up </span><span aria-hidden="true">↗&#xFE0E;</span>{{ change.percentage }}%</span>
+        }
+        @case ('decrease') {
+          <span class="text-error"><span class="sr-only">Down </span><span aria-hidden="true">↘&#xFE0E;</span>{{ change.percentage }}%</span>
+        }
+        @default {
+          <span>No change</span>
+        }
       }
     </div>
-  }
-  @if (date) {
-    <span class="stat-desc">{{date}}</span>
   }
 </div>
