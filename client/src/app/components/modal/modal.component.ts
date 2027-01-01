@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 
 let nextId = 0;
 
@@ -8,8 +8,8 @@ let nextId = 0;
  * The native dialog traps the focus and closes on Escape.
  */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-modal',
-  standalone: true,
   templateUrl: './modal.component.html',
   styleUrl: './modal.component.scss'
 })

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { WordmarkComponent } from '../../components/wordmark/wordmark.component';
 
@@ -7,6 +7,7 @@ import { WordmarkComponent } from '../../components/wordmark/wordmark.component'
   selector: 'app-auth',
   imports: [RouterOutlet, WordmarkComponent],
   templateUrl: './auth.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './auth.component.scss'
 })
 export class AuthComponent {

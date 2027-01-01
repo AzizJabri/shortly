@@ -1,5 +1,5 @@
 import { formatDate } from '@angular/common';
-import { AfterViewInit, Component, computed, ElementRef, inject, input, OnDestroy, signal } from '@angular/core';
+import { AfterViewInit, Component, computed, ElementRef, inject, input, OnDestroy, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ClicksPoint } from '../../models/responses/stats-response';
 
 const HEIGHT = 260;
@@ -7,8 +7,8 @@ const MARGIN = { top: 28, right: 0, bottom: 34, left: 40 };
 
 /** Clicks per day as columns on a ruler, readable with the pointer, the arrow keys or as a table. */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-clicks-chart',
-  standalone: true,
   templateUrl: './clicks-chart.component.html',
   styleUrl: './clicks-chart.component.scss'
 })

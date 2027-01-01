@@ -1,5 +1,5 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { shortLink, shortLinkText } from '../../helpers/short-link';
 import { Link } from '../../models/link';
@@ -8,6 +8,7 @@ import { DestinationComponent } from '../destination/destination.component';
 
 /** One link of a list. Use it on an `li`: `<li app-link-row [link]="link" ...></li>` */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'li[app-link-row]',
   imports: [DatePipe, DecimalPipe, RouterLink, CopyButtonComponent, DestinationComponent],
   templateUrl: './link-row.component.html',

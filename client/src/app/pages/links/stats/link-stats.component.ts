@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, EMPTY, Subject, switchMap } from 'rxjs';
@@ -18,6 +18,7 @@ import { StatsService } from '../../../services/stats.service';
   imports: [
     RouterLink, BreakdownComponent, ClicksChartComponent, CopyButtonComponent, RangeSelectComponent, UpgradePromptComponent
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './link-stats.component.html'
 })
 export class LinkStatsComponent {

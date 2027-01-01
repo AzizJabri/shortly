@@ -1,4 +1,4 @@
-import { Component, DestroyRef, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, inject, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { errorMessage } from '../../helpers/error-message';
 import { shortLink, shortLinkText } from '../../helpers/short-link';
@@ -8,6 +8,7 @@ import { CopyButtonComponent } from '../copy-button/copy-button.component';
 import { ModalComponent } from '../modal/modal.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-qr-dialog',
   imports: [CopyButtonComponent, ModalComponent],
   templateUrl: './qr-dialog.component.html',

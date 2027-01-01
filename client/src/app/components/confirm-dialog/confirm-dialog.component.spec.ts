@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { button, element, text } from '../../testing';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
 
 @Component({
   imports: [ConfirmDialogComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <button type="button" (click)="open = true">Open</button>
     @if (open) {

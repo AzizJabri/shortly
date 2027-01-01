@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { shortLink } from '../../helpers/short-link';
 import { AnonymousLink } from '../../models/anonymous-link';
 import { CopyButtonComponent } from '../copy-button/copy-button.component';
@@ -7,6 +7,7 @@ import { CopyButtonComponent } from '../copy-button/copy-button.component';
   selector: 'app-anonymous-link',
   imports: [CopyButtonComponent],
   templateUrl: './anonymous-link.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './anonymous-link.component.scss'
 })
 export class AnonymousLinkComponent {

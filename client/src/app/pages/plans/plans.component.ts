@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-plans',
-  standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './plans.component.html'
 })
 export class PlansComponent {

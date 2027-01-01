@@ -1,10 +1,11 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Change } from '../../models/change';
 
 /** One figure. Put them inside a `dl`. */
 @Component({
   selector: 'app-stat',
   templateUrl: './stat.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './stat.component.scss'
 })
 export class StatComponent {

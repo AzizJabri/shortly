@@ -1,10 +1,11 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 /** Stands where a Premium feature would be. It says so plainly, Premium can't be bought yet. */
 @Component({
   selector: 'app-upgrade-prompt',
   imports: [RouterLink],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <p><b>{{ message }}</b> Premium isn't on sale yet. <a routerLink="/plans">See what's in each plan</a></p>
   `,

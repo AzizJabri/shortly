@@ -1,10 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, merge, Subject } from 'rxjs';
 
 /** Emits the search text while typing (debounced) and immediately on Enter. */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-search-box',
   imports: [ReactiveFormsModule],
   template: `

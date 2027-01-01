@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, Input } from '@angular/core';
+import { Component, DestroyRef, inject, Input, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
@@ -7,6 +7,7 @@ import { AuthService } from '../../services/auth.service';
 import { FieldErrorComponent } from '../field-error/field-error.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-resend-verification',
   imports: [ReactiveFormsModule, FieldErrorComponent],
   templateUrl: './resend-verification.component.html',

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { httpUrl, notBlank } from '../../helpers/validators';
 import { Link } from '../../models/link';
@@ -12,6 +12,7 @@ export interface LinkFormValue {
 
 /** Form shared by the pages that create and edit a link. */
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-link-form',
   imports: [ReactiveFormsModule, FieldErrorComponent, TapeComponent],
   templateUrl: './link-form.component.html',

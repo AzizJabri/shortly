@@ -1,7 +1,8 @@
-import { Component, Input, OnDestroy } from '@angular/core';
+import { Component, Input, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { AlertService } from '../../services/alert.service';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-copy-button',
   template: `
     <button type="button" class="btn {{ copied ? 'btn--tape' : look }}"

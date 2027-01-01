@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { WordmarkComponent } from '../wordmark/wordmark.component';
@@ -8,6 +8,7 @@ import { WordmarkComponent } from '../wordmark/wordmark.component';
   selector: 'app-navbar',
   imports: [AsyncPipe, RouterLink, RouterLinkActive, WordmarkComponent],
   templateUrl: './navbar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './navbar.component.scss'
 })
 export class NavbarComponent {

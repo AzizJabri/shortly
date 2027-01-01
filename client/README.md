@@ -1,6 +1,6 @@
 # Shortly client
 
-Angular 18 (standalone components), Tailwind CSS 3 and daisyUI 4.
+Angular 22 (standalone components) and plain SCSS. Needs Node 24.15 or newer (24.x). Read DESIGN.md before changing how anything looks.
 
 ## Setup
 

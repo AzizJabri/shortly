@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AlertService } from '../../services/alert.service';
 import { AuthService } from '../../services/auth.service';
@@ -10,6 +10,7 @@ import { WordmarkComponent } from '../wordmark/wordmark.component';
   selector: 'app-dashboard-nav',
   imports: [AsyncPipe, RouterLink, RouterLinkActive, WordmarkComponent],
   templateUrl: './dashboard-nav.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './dashboard-nav.component.scss'
 })
 export class DashboardNavComponent {
