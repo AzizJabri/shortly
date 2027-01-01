@@ -2,6 +2,8 @@
   background: var(--ground);
   display: block;
   min-height: 100dvh;
+  /* What is wider than the screen on purpose is cut by its edge. */
+  overflow-x: clip;
 }
 
 main {
