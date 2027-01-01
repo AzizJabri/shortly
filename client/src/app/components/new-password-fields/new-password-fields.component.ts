@@ -1,14 +1,16 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl } from '@angular/forms';
+import { PASSWORD_RULES } from '../../helpers/validators';
 import { FieldErrorComponent } from '../field-error/field-error.component';
+import { PasswordFieldComponent } from '../password-field/password-field.component';
 
 /** The "password" and "confirm password" inputs of the forms that set a password. */
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-new-password-fields',
-  imports: [ReactiveFormsModule, FieldErrorComponent],
+  imports: [FieldErrorComponent, PasswordFieldComponent],
   templateUrl: './new-password-fields.component.html',
-  styles: `:host { display: grid; gap: var(--s5); }`
+  styleUrl: './new-password-fields.component.scss'
 })
 export class NewPasswordFieldsComponent {
   @Input({ required: true }) password!: FormControl<string>;
@@ -18,7 +20,18 @@ export class NewPasswordFieldsComponent {
   @Input({ required: true }) submitted = false;
   @Input() label = 'Password';
 
+  readonly rules = PASSWORD_RULES;
+
+  /** Characters to show on the ruler, which ends at 20. */
+  get typed(): number {
+    return Math.min(this.password.value.length, 20);
+  }
+
   get confirmInvalid(): boolean {
     return this.confirmPassword.invalid || this.mismatch;
+  }
+
+  isMet(pattern: RegExp): boolean {
+    return pattern.test(this.password.value);
   }
 }

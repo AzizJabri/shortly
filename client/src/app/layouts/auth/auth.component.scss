@@ -2,6 +2,7 @@
   display: grid;
   grid-template-columns: minmax(0, 46rem) minmax(0, 1fr);
   min-height: 100dvh;
+  position: relative;
 }
 
 .side {
@@ -16,56 +17,93 @@ main {
   width: 100%;
 }
 
-/* One centimetre of this tape is 96px: a long tick, and nine short ones. */
+/* As tall as the page, whatever the tape does in it. */
 .tape {
-  background:
-    repeating-linear-gradient(var(--ink) 0 2px, transparent 2px 96px) 0 0 / 56px 100% no-repeat,
-    repeating-linear-gradient(var(--ink) 0 1px, transparent 1px 9.6px) 0 0 / 24px 100% no-repeat,
-    var(--tape);
-  border-left: 2px solid var(--ink);
-  /* As tall as the page, however many numbers there are. */
   height: 0;
   min-height: 100%;
   overflow: hidden;
+  position: relative;
+}
+
+.blade,
+.hook {
+  inset: 0;
+  position: absolute;
+  transition: 0.55s var(--out);
+}
+
+/* A long tick every 100px and a short one every 10. */
+.blade {
+  background:
+    repeating-linear-gradient(transparent 0 98px, var(--ink) 98px 100px) 0 0 / 88px 100% no-repeat,
+    repeating-linear-gradient(transparent 0 48px, var(--ink) 48px 50px) 0 0 / 52px 100% no-repeat,
+    repeating-linear-gradient(transparent 0 9px, var(--ink) 9px 10px) 0 0 / 30px 100% no-repeat,
+    var(--tape);
+  border-left: 2px solid var(--ink);
+  clip-path: inset(0 0 calc(100% - var(--pulled)) 0);
+  transition-property: clip-path;
 }
 
 span {
   display: block;
-  font-size: 1.5rem;
+  font-size: 3rem;
   font-stretch: 125%;
   font-weight: 800;
-  height: 96px;
+  height: 100px;
+  letter-spacing: -0.04em;
   line-height: 1;
-  padding-left: 68px;
-  transform: translateY(85px);
+  padding: 73px 0 0 104px;
+}
+
+.hook {
+  border-top: 14px solid var(--ink);
+  transform: translateY(calc(var(--pulled) - 13px));
+  transition-property: transform;
 }
 
 /* Lying flat along the top on small screens. */
 @media (max-width: 860px) {
+  main {
+    margin-top: var(--s6);
+  }
+
   :host {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 44px 1fr;
   }
 
   .tape {
-    background:
-      repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 80px) 0 100% / 100% 22px no-repeat,
-      repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 8px) 0 100% / 100% 10px no-repeat,
-      var(--tape);
-    border-bottom: 2px solid var(--ink);
-    border-left: 0;
-    display: flex;
     height: auto;
     min-height: 0;
     order: -1;
-    padding-left: 80px;
+  }
+
+  .blade {
+    background:
+      repeating-linear-gradient(90deg, transparent 0 98px, var(--ink) 98px 100px) 0 100% / 100% 24px no-repeat,
+      repeating-linear-gradient(90deg, transparent 0 9px, var(--ink) 9px 10px) 0 100% / 100% 10px no-repeat,
+      var(--tape);
+    border: solid var(--ink);
+    border-width: 0 0 2px;
+    clip-path: none;
+    display: flex;
+    overflow: hidden;
+    right: var(--edge);
   }
 
   span {
-    flex: 0 0 80px;
-    font-size: 0.8125rem;
+    flex: 0 0 100px;
+    font-size: 1rem;
     height: auto;
-    padding: 6px 0 0 6px;
+    letter-spacing: 0;
+    padding: 6px 6px 0 0;
+    text-align: right;
+  }
+
+  .hook {
+    border-right: 8px solid var(--ink);
+    border-top: 0;
+    right: var(--edge);
     transform: none;
   }
 }

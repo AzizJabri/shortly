@@ -1,25 +1,45 @@
-<div class="px-4 md:px-12 py-5 min-h-screen">
-  <h1 class="text-3xl font-bold text-white mb-4">Plans</h1>
-  @if (currentPlan !== 'premium') {
-    <p class="mb-6">Premium can't be purchased online yet.</p>
-  }
-  <div class="grid gap-6 md:grid-cols-2 max-w-3xl">
-    @for (plan of plans; track plan.id) {
-      <section class="flex flex-col p-6 bg-base-200 rounded-lg shadow border"
-        [class.border-primary]="plan.id === currentPlan" [class.border-base-300]="plan.id !== currentPlan">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-2xl font-semibold text-white">{{ plan.name }}</h2>
-          @if (plan.id === currentPlan) {
-            <span class="badge badge-primary">Current plan</span>
+<h1>You're on {{ isPremium ? 'Premium' : 'Free' }}</h1>
+
+@for (plan of plans; track plan.id) {
+  <section [class.current]="plan.id === currentPlan" [attr.aria-labelledby]="'plan-' + plan.id">
+    <div>
+      <h2 [id]="'plan-' + plan.id">{{ plan.name }}</h2>
+      @if (plan.id === currentPlan) {
+        <p class="tag">Current plan</p>
+      }
+      <p class="price"><b>{{ plan.price }}</b> a month</p>
+      @if (plan.id === 'premium') {
+        <p class="sale"><b>Not on sale yet.</b> Shortly doesn't take payments, so {{ isPremium ? "you aren't charged for it" : "there's nothing to buy for now" }}.</p>
+      }
+    </div>
+    <div class="what">
+      <div class="tape" [class.endless]="plan.id === 'premium'" aria-hidden="true">
+        @for (mark of plan.marks; track mark) {<i>{{ mark }}</i>}
+      </div>
+      @if (plan.id === 'premium') {
+        <p class="limit"><b class="wide">No limit</b> on new links</p>
+      } @else {
+        <p class="limit"><b class="wide">5 links</b> every 24 hours</p>
+        @if (!isPremium && (statsService.today$ | async); as today) {
+          <p class="muted">{{ today.links }} of {{ today.limit }} used in the last 24 hours.</p>
+        }
+      }
+      @if (plan.id === 'free' && isPremium) {
+        <p class="less">Free has no clicks per day, no comparison with the previous period, no statistics per link and no QR codes.
+          Links don't expire on either plan.</p>
+      } @else {
+        @if (!isPremium && plan.id === 'premium') {
+          <h3>Everything in Free, and</h3>
+        }
+        <dl>
+          @for (row of plan.id === 'free' ? shared : isPremium ? premiumOnly.concat(shared) : premiumOnly; track row.name) {
+            <div>
+              <dt>{{ row.name }}</dt>
+              <dd>{{ row.value }}</dd>
+            </div>
           }
-        </div>
-        <p class="my-6"><span class="text-5xl font-extrabold text-white">{{ plan.price }}</span> /month</p>
-        <ul class="list-disc list-inside space-y-2">
-          @for (feature of plan.features; track feature) {
-            <li>{{ feature }}</li>
-          }
-        </ul>
-      </section>
-    }
-  </div>
-</div>
+        </dl>
+      }
+    </div>
+  </section>
+}

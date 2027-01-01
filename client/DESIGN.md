@@ -15,7 +15,7 @@ is no CSS framework.
 2. **Yellow is a place, not a decoration.** Public pages stand on full-bleed yellow (`--tape`) fields. In the
    app it only marks the tape, the current item and the selected value. Never yellow text, never a yellow
    shape on white without an ink outline (1.4:1), never diagonal stripes.
-3. **Numbers are real.** The tape shows actual character counts. It claims a saving only when there is one.
+3. **Numbers are real.** The tape shows actual character counts (beside the account forms: pixels). It claims a saving only when there is one.
    No invented users, ratings, quotes or statistics.
 4. **Ruled, not boxed.** Square corners, no shadows, no gradients other than ruler ticks. Group with space and
    ink rules; `.sheet` is the only container and is never nested. No card grids.
@@ -44,6 +44,8 @@ colour is never the only signal. One `h1` per page.
 |---|---|
 | `.btn` + `--tape`, `--line`, `--danger`, `--plain`, `--sm`, `--block` | One filled button per view. `[attr.aria-busy]` while it works |
 | `.field`, `.input`, `.hint`, `app-field-error` | Label, hint, input, error, in that order |
+| `app-password-field`, `app-new-password-fields` | Every password: the label, a button that shows what was typed, and the rules with a ruler that has to reach the 8 |
+| `form[appFocusInvalid]`, `h1[appFocusHeading]` | Focus on the first error, and on the heading of a state that replaces a form |
 | `.sheet` | White surface under an ink rule, on the grey app ground |
 | `.skeleton` | Loading placeholder with the final size |
 | `app-tape` | `length`, and `from` to pull it in |
