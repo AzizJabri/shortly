@@ -4,14 +4,13 @@ import { button, element, text } from '../../testing';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
 
 @Component({
-  standalone: true,
   imports: [ConfirmDialogComponent],
   template: `
-    <button type="button" (click)="open = true">Open</button>
-    @if (open) {
-      <app-confirm-dialog heading="Sure?" message="Really" (confirmed)="confirmed = true; open = false" (cancelled)="open = false" />
-    }
-  `
+  <button type="button" (click)="open = true">Open</button>
+  @if (open) {
+   <app-confirm-dialog heading="Sure?" message="Really" (confirmed)="confirmed = true; open = false" (cancelled)="open = false" />
+  }
+ `
 })
 class HostComponent {
   open = false;

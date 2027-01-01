@@ -11,7 +11,6 @@ import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-register',
-  standalone: true,
   imports: [ReactiveFormsModule, RouterLink, FieldErrorComponent, NewPasswordFieldsComponent],
   templateUrl: './register.component.html',
   styleUrl: './register.component.scss'

@@ -8,7 +8,6 @@ import { ModalComponent } from '../modal/modal.component';
 
 @Component({
   selector: 'app-qr-dialog',
-  standalone: true,
   imports: [ModalComponent],
   templateUrl: './qr-dialog.component.html'
 })

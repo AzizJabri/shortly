@@ -8,7 +8,6 @@ import { StatsService } from '../../../services/stats.service';
 
 @Component({
   selector: 'app-create',
-  standalone: true,
   imports: [LinkFormComponent],
   templateUrl: './create.component.html',
   styleUrl: './create.component.scss'

@@ -6,7 +6,6 @@ import { debounceTime, distinctUntilChanged, merge, Subject } from 'rxjs';
 /** Emits the search text while typing (debounced) and immediately on Enter. */
 @Component({
   selector: 'app-search-box',
-  standalone: true,
   imports: [ReactiveFormsModule],
   templateUrl: './search-box.component.html'
 })

@@ -15,7 +15,6 @@ import { StatsService } from '../../../services/stats.service';
 
 @Component({
   selector: 'app-link-stats',
-  standalone: true,
   imports: [
     RouterLink, BreakdownComponent, ClicksChartComponent, CopyButtonComponent, RangeSelectComponent, UpgradePromptComponent
   ],

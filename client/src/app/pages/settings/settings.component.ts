@@ -13,7 +13,6 @@ import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-settings',
-  standalone: true,
   imports: [
     DatePipe, TitleCasePipe, ReactiveFormsModule, RouterLink, FieldErrorComponent, ModalComponent, NewPasswordFieldsComponent
   ],

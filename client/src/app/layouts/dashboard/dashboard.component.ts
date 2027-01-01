@@ -5,7 +5,6 @@ import { DashboardNavComponent } from '../../components/dashboard-nav/dashboard-
 /** Layout of the pages behind authGuard. */
 @Component({
   selector: 'app-dashboard-layout',
-  standalone: true,
   imports: [RouterOutlet, DashboardNavComponent, RouterLink, RouterLinkActive],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'

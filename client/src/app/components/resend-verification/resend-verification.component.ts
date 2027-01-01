@@ -8,7 +8,6 @@ import { FieldErrorComponent } from '../field-error/field-error.component';
 
 @Component({
   selector: 'app-resend-verification',
-  standalone: true,
   imports: [ReactiveFormsModule, FieldErrorComponent],
   templateUrl: './resend-verification.component.html'
 })

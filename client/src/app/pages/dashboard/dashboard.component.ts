@@ -14,7 +14,6 @@ import { StatsService } from '../../services/stats.service';
 
 @Component({
   selector: 'app-dashboard',
-  standalone: true,
   imports: [ClicksChartComponent, LinksListComponent, RangeSelectComponent, StatComponent, UpgradePromptComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'

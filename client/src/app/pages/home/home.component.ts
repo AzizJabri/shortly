@@ -14,7 +14,6 @@ import { AnonymousLinkService } from '../../services/anonymous-link.service';
 
 @Component({
   selector: 'app-home',
-  standalone: true,
   imports: [NgOptimizedImage, ReactiveFormsModule, RouterLink, AnonymousLinkComponent, FieldErrorComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'

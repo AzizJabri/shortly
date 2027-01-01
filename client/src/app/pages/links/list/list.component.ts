@@ -15,7 +15,6 @@ import { LinksStore } from '../../../services/links-store';
 
 @Component({
   selector: 'app-list',
-  standalone: true,
   imports: [
     DatePipe, SlicePipe, RouterLink, ConfirmDialogComponent, CopyButtonComponent,
     PaginationComponent, QrDialogComponent, SearchBoxComponent

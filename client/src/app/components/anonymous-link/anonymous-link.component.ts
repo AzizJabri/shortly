@@ -5,7 +5,6 @@ import { CopyButtonComponent } from '../copy-button/copy-button.component';
 
 @Component({
   selector: 'app-anonymous-link',
-  standalone: true,
   imports: [CopyButtonComponent],
   templateUrl: './anonymous-link.component.html',
   styleUrl: './anonymous-link.component.scss'

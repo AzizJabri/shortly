@@ -12,7 +12,6 @@ export interface LinkFormValue {
 /** Form shared by the pages that create and edit a link. */
 @Component({
   selector: 'app-link-form',
-  standalone: true,
   imports: [ReactiveFormsModule, FieldErrorComponent],
   templateUrl: './link-form.component.html'
 })

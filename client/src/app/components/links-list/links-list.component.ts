@@ -13,7 +13,6 @@ import { SearchBoxComponent } from '../search-box/search-box.component';
 /** Compact list of links shown on the dashboard. */
 @Component({
   selector: 'app-links-list',
-  standalone: true,
   imports: [DatePipe, ConfirmDialogComponent, CopyButtonComponent, PaginationComponent, SearchBoxComponent],
   providers: [LinksStore],
   templateUrl: './links-list.component.html',

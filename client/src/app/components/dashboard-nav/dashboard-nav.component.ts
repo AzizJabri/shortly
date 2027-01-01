@@ -7,7 +7,6 @@ import { StatsService } from '../../services/stats.service';
 
 @Component({
   selector: 'app-dashboard-nav',
-  standalone: true,
   imports: [AsyncPipe, RouterLink],
   templateUrl: './dashboard-nav.component.html',
   styleUrl: './dashboard-nav.component.scss'

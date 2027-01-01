@@ -10,7 +10,6 @@ import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-forgot-password',
-  standalone: true,
   imports: [ReactiveFormsModule, RouterLink, FieldErrorComponent],
   templateUrl: './forgot-password.component.html'
 })

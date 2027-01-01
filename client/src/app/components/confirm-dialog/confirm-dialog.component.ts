@@ -3,7 +3,6 @@ import { ModalComponent } from '../modal/modal.component';
 
 @Component({
   selector: 'app-confirm-dialog',
-  standalone: true,
   imports: [ModalComponent],
   templateUrl: './confirm-dialog.component.html'
 })

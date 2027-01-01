@@ -5,7 +5,6 @@ import { NavbarComponent } from '../../components/navbar/navbar.component';
 
 @Component({
   selector: 'app-main',
-  standalone: true,
   imports: [NavbarComponent, FooterComponent, RouterOutlet],
   templateUrl: './main.component.html',
   styleUrl: './main.component.scss'

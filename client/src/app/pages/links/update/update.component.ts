@@ -9,7 +9,6 @@ import { LinkService } from '../../../services/link.service';
 
 @Component({
   selector: 'app-update',
-  standalone: true,
   imports: [LinkFormComponent],
   templateUrl: './update.component.html',
   styleUrl: './update.component.scss'

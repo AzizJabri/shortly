@@ -5,7 +5,6 @@ import { FieldErrorComponent } from '../field-error/field-error.component';
 /** The "password" and "confirm password" inputs of the forms that set a password. */
 @Component({
   selector: 'app-new-password-fields',
-  standalone: true,
   imports: [ReactiveFormsModule, FieldErrorComponent],
   templateUrl: './new-password-fields.component.html'
 })

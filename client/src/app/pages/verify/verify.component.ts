@@ -8,7 +8,6 @@ import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-verify',
-  standalone: true,
   imports: [AsyncPipe, RouterLink, ResendVerificationComponent],
   templateUrl: './verify.component.html',
   styleUrl: './verify.component.scss'
