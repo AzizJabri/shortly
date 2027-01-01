@@ -1,0 +1,56 @@
+<section class="lengths">
+  <h2>A short link ends here.</h2>
+  <p class="specimen"><mark>{{ kept }}</mark>{{ rest }}</p>
+  <div class="same">
+    <p class="specimen"><mark>{{ short }}</mark></p>
+    <p>
+      Same type, same size. The long link has {{ long.length }} characters, the short one {{ short.length }}, and both open the
+      same page.
+    </p>
+  </div>
+</section>
+
+<section class="lasts">
+  <h2>How long a link lasts</h2>
+
+  <h3>Without an account, 24 hours</h3>
+  <div class="tape day" aria-hidden="true"><span>day 1</span></div>
+
+  <h3>With a free account, until you delete it</h3>
+  <div class="tape days" aria-hidden="true">
+    @for (day of days; track day) {
+      <span>{{ day === 1 ? 'day 1' : day }}</span>
+    }
+  </div>
+
+  <ul class="along">
+    <li><b>Every day</b> Make 5 links in 24 hours instead of 1.</li>
+    <li><b>After you've shared it</b> Change where the link goes. The short link itself stays the same.</li>
+    <li><b>When you want to know</b> See how many times each link was opened, and the clicks on all of them in the last 30 days, 7 days and 24 hours.</li>
+  </ul>
+
+  <p class="next">
+    @if (!loggedIn()) {
+      <a routerLink="/auth/register" class="btn">Create account</a>
+    }
+    <a routerLink="/pricing">Compare the plans</a>
+  </p>
+</section>
+
+<section class="limits">
+  <h2>Before you share one</h2>
+  <dl>
+    <div>
+      <dt>Don't print a link that expires</dt>
+      <dd>A link made without an account can't be changed, deleted or extended. After 24 hours it opens a page that says it has expired.</dd>
+    </div>
+    <div>
+      <dt>You can't choose the ending</dt>
+      <dd>Every link ends in 6 random letters and digits. Capital and small letters count, so copy it instead of retyping it.</dd>
+    </div>
+    <div>
+      <dt>It isn't a secret</dt>
+      <dd>Anyone who has the short link can open it, just like the long one.</dd>
+    </div>
+  </dl>
+</section>

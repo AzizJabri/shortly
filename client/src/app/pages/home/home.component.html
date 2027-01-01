@@ -1,41 +1,60 @@
-<section class="py-16 mb-10">
-  <div class="container mx-auto flex flex-col-reverse lg:flex-row items-center px-6">
-    <div class="lg:w-1/2 lg:pr-12">
-      <h1 class="text-5xl lg:text-7xl font-bold mb-4 text-white">More than shorter links</h1>
-      <p class="text-lg mb-6 md:mb-10">Build your brand's recognition and get detailed insights on how your links are performing</p>
-      <a routerLink="/auth/register" class="btn btn-primary rounded-full btn-wide text-white">Get Started</a>
-    </div>
-    <div class="lg:w-1/2 mb-8 lg:mb-0">
-      <img ngSrc="assets/hero.svg" alt="" class="w-full h-auto" width="300" height="300" priority>
-    </div>
-  </div>
-</section>
+<section class="hero">
+  <h1>
+    <span class="long narrow">Paste a link that goes on and on<span class="sr-only">.</span><span aria-hidden="true">{{ andOn }}</span></span>
+    <span class="short">Get a short one.</span>
+  </h1>
 
-
-<section class="bg-base-200 md:py-12 py-6 rounded-xl mx-5 md:mx-10 mb-5">
-  <div class="container mx-auto md:px-12 px-4">
-    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col lg:flex-row lg:items-start" novalidate>
-      <div class="w-full lg:w-4/5 lg:mr-4 mb-4 lg:mb-0">
-        <input type="url" formControlName="long_url" aria-label="Link to shorten" aria-describedby="long_url-error"
-          [class.input-error]="submitted && form.controls.long_url.invalid" [attr.aria-invalid]="submitted && form.controls.long_url.invalid"
-          placeholder="Shorten your link here..." class="input input-bordered w-full text-xl">
-        <app-field-error id="long_url-error" label="The URL" [control]="form.controls.long_url" [show]="submitted" />
+  <div class="box">
+    @if (link(); as current) {
+      <app-anonymous-link [link]="current" [pasted]="pasted()" [refused]="refused() === 'link'" [loggedIn]="!!user()"
+        (expired)="startOver()" />
+    } @else if (refused()) {
+      <div #limit class="limit" tabindex="-1">
+        <h2>No more links from your network today</h2>
+        <p>
+          Links made without an account are also counted per network, and yours has used up its share of the last 24 hours.
+          A free account has its own 5 links a day.
+        </p>
+        <div class="actions">
+          <a routerLink="/auth/register" class="btn">Create account</a>
+          <button type="button" class="btn btn--plain" (click)="tryAgain()">Try again</button>
+        </div>
       </div>
-      <button type="submit" class="btn btn-primary text-white w-full lg:w-1/5" [disabled]="loading">
-        @if (loading) {
-          <span class="loading loading-spinner"></span>
-        }
-        Shorten it!
-      </button>
-    </form>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <div class="paste">
+          <label for="long_url">Long link</label>
+          <input #input id="long_url" type="url" formControlName="long_url" placeholder="https://" autocomplete="off"
+            autocapitalize="off" spellcheck="false" [style.font-stretch.%]="stretch()" aria-describedby="long_url-error rule"
+            [attr.aria-invalid]="(submitted() && form.invalid) || !!failure()">
+        </div>
+        <button type="submit" class="btn" [attr.aria-busy]="loading()">Shorten</button>
+        <div id="long_url-error" class="problem" aria-live="polite">
+          <app-field-error label="The long link" [control]="form.controls.long_url" [show]="submitted()" />
+          @if (failure()) {
+            <span class="error small">{{ failure() }}</span>
+          }
+          @if (slow()) {
+            <span class="small">Waking the server up. The first link can take up to a minute.</span>
+          }
+        </div>
+      </form>
+      <app-tape [length]="length()" />
+    }
   </div>
-</section>
 
-
-<section class="mx-5 md:mx-10 mb-10">
-  @for (link of links; track link._id) {
-    <div class="bg-base-200 py-2 rounded-xl">
-      <app-anonymous-link [link]="link"></app-anonymous-link>
-    </div>
+  @if (!link() && !refused()) {
+    <p id="rule" class="rule">
+      @if (user()) {
+        <b>A link made here is not saved in your account</b> and stops working after 24 hours.
+        <a routerLink="/links/new">Create one in your account</a> to keep it.
+      } @else {
+        <b>One link every 24 hours, and it stops working after 24 hours.</b>
+        A <a routerLink="/auth/register">free account</a> gives you 5 a day that don't expire.
+      }
+    </p>
   }
+  <p class="sr-only" role="status">{{ status() }}</p>
 </section>
+
+<app-home-details [loggedIn]="!!user()" />

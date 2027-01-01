@@ -1,0 +1,121 @@
+:host {
+  display: block;
+  --pad: clamp(14px, 2.4vw, 32px);
+}
+
+.main {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--s3);
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--pad);
+}
+
+.label {
+  font-size: var(--t-small);
+  font-weight: 700;
+}
+
+/* The button keeps its place beside the link, and goes under it when the box is narrow. */
+.line {
+  align-items: center;
+  column-gap: var(--s5);
+  display: flex;
+  justify-content: space-between;
+
+  a {
+    font-size: min(4.5rem, (100cqw - 184px) / var(--em));
+    line-height: 1.1;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.12em;
+    white-space: nowrap;
+  }
+}
+
+.goes {
+  align-items: baseline;
+  display: flex;
+  gap: var(--s2);
+
+  app-destination {
+    flex: 1;
+  }
+}
+
+.measure {
+  border-block: 2px solid var(--ink);
+  padding: var(--s4) var(--pad) 14px;
+}
+
+/* The same tape, 24 hours long. It gets shorter while time passes. */
+.hours {
+  border-bottom: 2px solid var(--rule);
+  container-type: inline-size;
+  height: 38px;
+  margin-bottom: 6px;
+  position: relative;
+}
+
+.strip,
+.hours::before {
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px calc((100cqw - 6px) / 4)) 0 100% / 100% 16px no-repeat,
+    repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px calc((100cqw - 6px) / 24)) 0 100% / 100% 8px no-repeat;
+}
+
+/* The hours that are gone. */
+.hours::before {
+  content: '';
+  inset: 0;
+  opacity: 0.22;
+  position: absolute;
+}
+
+.strip {
+  background-color: var(--tape);
+  border-top: 2px solid var(--ink);
+  clip-path: inset(0 calc(100% - (100cqw - 6px) * var(--left)) 0 0);
+  height: 100%;
+  position: relative;
+
+  span {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1;
+    padding-left: 5px;
+    position: absolute;
+    top: 5px;
+  }
+}
+
+.hook {
+  background: var(--ink);
+  height: 100%;
+  position: absolute;
+  top: 0;
+  transform: translateX(calc((100cqw - 6px) * var(--left)));
+  width: 6px;
+}
+
+.after {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s6);
+  padding: var(--s4) var(--pad);
+
+  p {
+    max-width: none;
+  }
+}
+
+@container (max-width: 620px) {
+  .line {
+    align-items: stretch;
+    flex-direction: column;
+    gap: var(--s3);
+
+    a {
+      font-size: calc(98cqw / var(--em));
+    }
+  }
+}
