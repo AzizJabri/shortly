@@ -1,4 +1,4 @@
-import { Component, DestroyRef, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, inject, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { errorMessage } from '../../helpers/error-message';
 import { shortLink } from '../../helpers/short-link';
@@ -9,6 +9,7 @@ import { ModalComponent } from '../modal/modal.component';
 @Component({
   selector: 'app-qr-dialog',
   imports: [ModalComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './qr-dialog.component.html'
 })
 export class QrDialogComponent implements OnInit {

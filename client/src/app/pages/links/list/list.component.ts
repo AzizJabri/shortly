@@ -1,5 +1,5 @@
 import { DatePipe, SlicePipe } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ConfirmDialogComponent } from '../../../components/confirm-dialog/confirm-dialog.component';
 import { CopyButtonComponent } from '../../../components/copy-button/copy-button.component';
@@ -21,6 +21,7 @@ import { LinksStore } from '../../../services/links-store';
   ],
   providers: [LinksStore],
   templateUrl: './list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './list.component.scss'
 })
 export class ListComponent {

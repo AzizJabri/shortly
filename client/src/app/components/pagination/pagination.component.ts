@@ -1,8 +1,9 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-pagination',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <nav class="join" aria-label="Pages">
       <button type="button" class="join-item btn {{ buttonClass }}" (click)="pageChange.emit(page - 1)" [disabled]="page <= 1">Previous</button>

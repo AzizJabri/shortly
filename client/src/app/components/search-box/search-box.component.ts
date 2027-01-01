@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, merge, Subject } from 'rxjs';
@@ -7,6 +7,7 @@ import { debounceTime, distinctUntilChanged, merge, Subject } from 'rxjs';
 @Component({
   selector: 'app-search-box',
   imports: [ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './search-box.component.html'
 })
 export class SearchBoxComponent {

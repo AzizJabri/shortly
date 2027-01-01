@@ -1,5 +1,5 @@
 import { formatDate } from '@angular/common';
-import { AfterViewInit, Component, computed, ElementRef, inject, input, OnDestroy, signal } from '@angular/core';
+import { AfterViewInit, Component, computed, ElementRef, inject, input, OnDestroy, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ClicksPoint } from '../../models/responses/stats-response';
 
 const HEIGHT = 260;
@@ -9,6 +9,7 @@ const MARGIN = { top: 16, right: 24, bottom: 28, left: 44 };
 @Component({
   selector: 'app-clicks-chart',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './clicks-chart.component.html'
 })
 export class ClicksChartComponent implements AfterViewInit, OnDestroy {

@@ -1,9 +1,10 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { StatsRange } from '../../models/responses/stats-response';
 
 @Component({
   selector: 'app-range-select',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="join" role="group" aria-label="Period">
       @for (range of ranges; track range) {

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { httpUrl, notBlank } from '../../helpers/validators';
 import { Link } from '../../models/link';
@@ -13,6 +13,7 @@ export interface LinkFormValue {
 @Component({
   selector: 'app-link-form',
   imports: [ReactiveFormsModule, FieldErrorComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './link-form.component.html'
 })
 export class LinkFormComponent implements OnInit {

@@ -3,13 +3,13 @@
     <app-stat title="Total Links Clicks" [value]="stats?.totalClicks ?? 0"></app-stat>
   </div>
   <div class="stats shadow w-full bg-base-300">
-    <app-stat title="Clicks in the last 30 days" [value]="stats?.clicksLast30Days ?? 0" [caption]="stats?.monthIntervalName ?? ''" [change]="stats?.changes?.last30Days"></app-stat>
+    <app-stat title="Clicks in the last 30 days" [value]="stats?.clicksLast30Days ?? 0" [caption]="stats?.monthIntervalName ?? ''" [change]="$safeNavigationMigration(stats?.changes?.last30Days)"></app-stat>
   </div>
   <div class="stats shadow w-full bg-base-300">
-    <app-stat title="Clicks in the last 7 days" [value]="stats?.clicksLast7Days ?? 0" [change]="stats?.changes?.last7Days"></app-stat>
+    <app-stat title="Clicks in the last 7 days" [value]="stats?.clicksLast7Days ?? 0" [change]="$safeNavigationMigration(stats?.changes?.last7Days)"></app-stat>
   </div>
   <div class="stats shadow w-full bg-base-300">
-    <app-stat title="Clicks in the last 24 hours" [value]="stats?.clicksLast24Hours ?? 0" [change]="stats?.changes?.last24Hours"></app-stat>
+    <app-stat title="Clicks in the last 24 hours" [value]="stats?.clicksLast24Hours ?? 0" [change]="$safeNavigationMigration(stats?.changes?.last24Hours)"></app-stat>
   </div>
 </div>
 

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, Input } from '@angular/core';
+import { Component, DestroyRef, inject, Input, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
@@ -9,6 +9,7 @@ import { FieldErrorComponent } from '../field-error/field-error.component';
 @Component({
   selector: 'app-resend-verification',
   imports: [ReactiveFormsModule, FieldErrorComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './resend-verification.component.html'
 })
 export class ResendVerificationComponent {

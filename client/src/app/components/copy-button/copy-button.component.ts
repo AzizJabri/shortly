@@ -1,9 +1,10 @@
-import { Component, Input, OnDestroy } from '@angular/core';
+import { Component, Input, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { AlertService } from '../../services/alert.service';
 
 @Component({
   selector: 'app-copy-button',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <button type="button" class="btn {{ copied ? 'btn-success' : 'btn-primary' }} {{ buttonClass }}"
       [attr.aria-label]="(copied ? 'Copied ' : 'Copy ') + text" (click)="copy()">

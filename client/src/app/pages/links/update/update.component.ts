@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LinkFormComponent, LinkFormValue } from '../../../components/link-form/link-form.component';
@@ -11,6 +11,7 @@ import { LinkService } from '../../../services/link.service';
   selector: 'app-update',
   imports: [LinkFormComponent],
   templateUrl: './update.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './update.component.scss'
 })
 export class UpdateComponent {

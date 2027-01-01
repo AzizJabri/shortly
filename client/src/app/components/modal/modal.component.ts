@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 
 let nextId = 0;
 
@@ -10,6 +10,7 @@ let nextId = 0;
 @Component({
   selector: 'app-modal',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './modal.component.html'
 })
 export class ModalComponent implements AfterViewInit, OnDestroy {

@@ -1,5 +1,5 @@
 import { DatePipe, TitleCasePipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -16,6 +16,7 @@ import { AuthService } from '../../services/auth.service';
   imports: [
     DatePipe, TitleCasePipe, ReactiveFormsModule, RouterLink, FieldErrorComponent, ModalComponent, NewPasswordFieldsComponent
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './settings.component.html'
 })
 export class SettingsComponent {

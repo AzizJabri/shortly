@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnInit, DestroyRef } from '@angular/core';
+import { Component, inject, Input, OnInit, DestroyRef, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationStart, Router } from '@angular/router';
 import { filter } from 'rxjs';
@@ -12,6 +12,7 @@ const FADE_MS = 250;
   selector: 'app-alert',
   standalone: true,
   templateUrl: './alert.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './alert.component.scss'
 })
 export class AlertComponent implements OnInit {

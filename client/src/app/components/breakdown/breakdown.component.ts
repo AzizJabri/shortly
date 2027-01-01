@@ -1,10 +1,11 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { BreakdownItem } from '../../models/responses/stats-response';
 
 /** Clicks per name as a table with one bar per row. */
 @Component({
   selector: 'app-breakdown',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './breakdown.component.html'
 })
 export class BreakdownComponent {

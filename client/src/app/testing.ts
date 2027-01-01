@@ -1,4 +1,4 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { EnvironmentProviders, Provider } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -19,7 +19,7 @@ export const API = environment.BASE_URL;
 export function provideTesting(routes: Routes = []): (Provider | EnvironmentProviders)[] {
   return [
     provideRouter(routes),
-    provideHttpClient(withInterceptors([authInterceptor, refreshInterceptor])),
+    provideHttpClient(withXhr(), withInterceptors([authInterceptor, refreshInterceptor])),
     provideHttpClientTesting()
   ];
 }

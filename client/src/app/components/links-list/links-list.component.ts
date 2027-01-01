@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { errorMessage } from '../../helpers/error-message';
 import { shortLink } from '../../helpers/short-link';
 import { Link } from '../../models/link';
@@ -16,6 +16,7 @@ import { SearchBoxComponent } from '../search-box/search-box.component';
   imports: [DatePipe, ConfirmDialogComponent, CopyButtonComponent, PaginationComponent, SearchBoxComponent],
   providers: [LinksStore],
   templateUrl: './links-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './links-list.component.scss'
 })
 export class LinksListComponent {

@@ -1,10 +1,11 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl } from '@angular/forms';
 
 /** First validation error of a control. Give it an id and point the input's aria-describedby to it. */
 @Component({
   selector: 'app-field-error',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @if (show && message) {
       <span class="text-error mt-1 block">{{ message }}</span>

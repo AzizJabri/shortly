@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, EMPTY, Subject, switchMap } from 'rxjs';
 import { ClicksChartComponent } from '../../components/clicks-chart/clicks-chart.component';
@@ -16,6 +16,7 @@ import { StatsService } from '../../services/stats.service';
   selector: 'app-dashboard',
   imports: [ClicksChartComponent, LinksListComponent, RangeSelectComponent, StatComponent, UpgradePromptComponent],
   templateUrl: './dashboard.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './dashboard.component.scss'
 })
 export class DashboardComponent {
