@@ -6,7 +6,7 @@ Object.assign(process.env, {
     CLIENT_URL: "http://client.test",
     PUBLIC_URL: "",
     TRUST_PROXY_HOPS: "1",
-    COMMUNICATION_SERVICE_CONNECTION_STRING: "",
+    RESEND_API_KEY: "",
 });
 
 const { before, beforeEach, after } = require("node:test");

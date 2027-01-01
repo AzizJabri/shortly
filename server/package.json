@@ -13,7 +13,6 @@
     "test": "cross-env NODE_ENV=test node --test"
   },
   "dependencies": {
-    "@azure/communication-email": "^1.1.0",
     "bcrypt": "^5.1.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
@@ -26,6 +25,7 @@
     "mongoose": "^8.24.15",
     "morgan": "^1.12.1",
     "qrcode": "^1.5.4",
+    "resend": "^6.51.3",
     "validator": "^13.15.35"
   },
   "devDependencies": {

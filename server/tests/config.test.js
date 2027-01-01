@@ -26,7 +26,8 @@ const PRODUCTION = {
     JWT_SECRET: "x".repeat(40),
     ATLAS_URI: "mongodb://db.invalid/shortly",
     CLIENT_URL: "https://client.test/",
-    COMMUNICATION_SERVICE_CONNECTION_STRING: "placeholder",
+    RESEND_API_KEY: "placeholder",
+    EMAIL_FROM: "Shortly <no-reply@shortly.test>",
 };
 
 test("no .env file is loaded for the tests and dev:memory", () => {

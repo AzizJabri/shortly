@@ -1,7 +1,5 @@
-const { EmailClient } = require("@azure/communication-email");
-const { COMMUNICATION_SERVICE_CONNECTION_STRING, CLIENT_URL } = require("../configs");
-
-const SENDER = "<DoNotReply@azizjb.tn>";
+const { Resend } = require("resend");
+const { RESEND_API_KEY, EMAIL_FROM, CLIENT_URL } = require("../configs");
 
 const escapeHtml = (value) => String(value)
     .replace(/&/g, "&amp;")
@@ -12,29 +10,20 @@ const escapeHtml = (value) => String(value)
 
 let client;
 
-const sendWithAzure = async ({ to, subject, plainText, html }) => {
-    client = client || new EmailClient(COMMUNICATION_SERVICE_CONNECTION_STRING);
-    // Resolves when Azure has accepted the message.
-    const poller = await client.beginSend({
-        senderAddress: SENDER,
-        content: { subject, plainText, html },
-        recipients: { to: [{ address: `<${to}>` }] },
-    });
-    // Delivery takes several seconds, so the request does not wait for it.
-    poller.pollUntilDone()
-        .then((result) => {
-            if (result.status !== "Succeeded") {
-                console.error(`Email "${subject}" was not delivered: ${result.status}`);
-            }
-        })
-        .catch((error) => console.error(`Email "${subject}" was not delivered: ${error.message}`));
+const sendWithResend = async ({ to, subject, plainText, html }) => {
+    client = client || new Resend(RESEND_API_KEY);
+    // The SDK does not throw: a refused message comes back as `error`.
+    const { error } = await client.emails.send({ from: EMAIL_FROM, to, subject, text: plainText, html });
+    if (error) {
+        throw new Error(`Resend refused the email: ${error.message}`);
+    }
 };
 
 const printToConsole = async ({ to, subject, plainText }) => {
     console.log(`\n--- Email (not sent) ---\nTo: ${to}\nSubject: ${subject}\n\n${plainText}\n------------------------\n`);
 };
 
-let transport = COMMUNICATION_SERVICE_CONNECTION_STRING ? sendWithAzure : printToConsole;
+let transport = RESEND_API_KEY ? sendWithResend : printToConsole;
 
 // Replaces the way emails leave the server. Used by the tests.
 const setTransport = (send) => {

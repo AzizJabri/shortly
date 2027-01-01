@@ -16,7 +16,7 @@ if (!NO_ENV_FILE.includes(NODE_ENV)) {
 const read = (name) => (process.env[name] || "").trim();
 
 const required = IS_PRODUCTION
-    ? ["JWT_SECRET", "ATLAS_URI", "CLIENT_URL", "COMMUNICATION_SERVICE_CONNECTION_STRING"]
+    ? ["JWT_SECRET", "ATLAS_URI", "CLIENT_URL", "RESEND_API_KEY", "EMAIL_FROM"]
     : ["JWT_SECRET"];
 
 const missing = required.filter((name) => !read(name));
@@ -46,7 +46,9 @@ module.exports = {
     PORT: read("PORT") || 3000,
     JWT_SECRET,
     ATLAS_URI: read("ATLAS_URI") || "mongodb://127.0.0.1:27017/shortly",
-    COMMUNICATION_SERVICE_CONNECTION_STRING: read("COMMUNICATION_SERVICE_CONNECTION_STRING"),
+    RESEND_API_KEY: read("RESEND_API_KEY"),
+    // Its domain must be verified in Resend.
+    EMAIL_FROM: read("EMAIL_FROM"),
     CLIENT_URL: withoutTrailingSlash(read("CLIENT_URL") || "http://localhost:4200"),
     // Base URL of the short links. When empty, it is taken from the request.
     PUBLIC_URL: withoutTrailingSlash(read("PUBLIC_URL")),

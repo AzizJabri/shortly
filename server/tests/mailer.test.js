@@ -1,34 +1,40 @@
-// Runs the real Azure transport with its network call replaced. The address is a placeholder.
+// Runs the real Resend transport with the network replaced. The key is a placeholder.
 Object.assign(process.env, {
     NODE_ENV: "test",
     JWT_SECRET: "test-secret",
     CLIENT_URL: 'http://client.test/"><script>',
-    COMMUNICATION_SERVICE_CONNECTION_STRING: "endpoint=https://mail.invalid/;accesskey=cGxhY2Vob2xkZXI=",
+    RESEND_API_KEY: "re_placeholder",
+    EMAIL_FROM: "Shortly <no-reply@shortly.test>",
 });
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { EmailClient } = require("@azure/communication-email");
 const mailer = require("../src/utils/mailer");
 
-test("hands the message to Azure without waiting for the delivery, and escapes the HTML", async (t) => {
-    const beginSend = t.mock.method(EmailClient.prototype, "beginSend", async () => ({
-        pollUntilDone: () => new Promise(() => {}),
-    }));
+const reply = (status, body) => async () =>
+    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+test("sends the message with Resend, and escapes the HTML", async (t) => {
+    const fetch = t.mock.method(globalThis, "fetch", reply(200, { id: "1" }));
     await mailer.sendVerificationEmail("a@example.com", "abc&<b>");
-    const [message] = beginSend.mock.calls[0].arguments;
-    assert.deepEqual(message.recipients.to, [{ address: "<a@example.com>" }]);
-    assert.match(message.content.plainText, /token=abc%26%3Cb%3E/);
-    assert.doesNotMatch(message.content.html, /<script>/);
+
+    assert.equal(fetch.mock.callCount(), 1);
+    const [url, options] = fetch.mock.calls[0].arguments;
+    assert.equal(String(url), "https://api.resend.com/emails");
+    assert.equal(new Headers(options.headers).get("Authorization"), "Bearer re_placeholder");
+    const message = JSON.parse(options.body);
+    assert.equal(message.from, "Shortly <no-reply@shortly.test>");
+    assert.equal(message.to, "a@example.com");
+    assert.match(message.text, /token=abc%26%3Cb%3E/);
+    assert.doesNotMatch(message.html, /<script>/);
 });
 
-test("fails when Azure refuses the message, and only logs a failed delivery", async (t) => {
-    const log = t.mock.method(console, "error", () => {});
-    const beginSend = t.mock.method(EmailClient.prototype, "beginSend", async () => { throw new Error("refused"); });
-    await assert.rejects(mailer.sendPasswordResetEmail("a@example.com", "abc"), /refused/);
+test("fails when Resend refuses the message or cannot be reached", async (t) => {
+    const fetch = t.mock.method(globalThis, "fetch", reply(403, {
+        statusCode: 403, name: "validation_error", message: "The domain is not verified",
+    }));
+    await assert.rejects(mailer.sendPasswordResetEmail("a@example.com", "abc"), /domain is not verified/);
 
-    beginSend.mock.mockImplementation(async () => ({ pollUntilDone: async () => { throw new Error("bounced"); } }));
-    await mailer.sendPasswordResetEmail("a@example.com", "abc");
-    await new Promise((resolve) => setImmediate(resolve));
-    assert.match(log.mock.calls[0].arguments[0], /bounced/);
+    fetch.mock.mockImplementation(async () => { throw new Error("offline"); });
+    await assert.rejects(mailer.sendPasswordResetEmail("a@example.com", "abc"), /Resend refused the email/);
 });

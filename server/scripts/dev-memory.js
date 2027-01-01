@@ -66,7 +66,7 @@ const main = async () => {
         CLIENT_URL: "http://localhost:4200",
         PUBLIC_URL: "",
         TRUST_PROXY_HOPS: "0",
-        COMMUNICATION_SERVICE_CONNECTION_STRING: "",
+        RESEND_API_KEY: "",
     });
 
     // Required only now, because src/configs reads the environment when it is loaded.

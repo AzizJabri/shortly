@@ -36,7 +36,8 @@ Variables set in the environment win over the `.env` files.
 | `JWT_SECRET` | always | Signs the access and refresh tokens. Changing it signs everybody out |
 | `ATLAS_URI` | in production | MongoDB connection string |
 | `CLIENT_URL` | in production | Address of the website, for CORS and the links in emails |
-| `COMMUNICATION_SERVICE_CONNECTION_STRING` | in production | Azure Communication Services. When empty elsewhere, emails are printed |
+| `RESEND_API_KEY` | in production | [Resend](https://resend.com) key with sending access. When empty elsewhere, emails are printed |
+| `EMAIL_FROM` | in production | Sender, for example `Shortly <no-reply@shortly.azizjb.tn>`. Its domain must be verified in Resend |
 | `PUBLIC_URL` | no | Address of the short links in QR codes. Taken from the request when empty |
 | `TRUST_PROXY_HOPS` | no | Number of reverse proxies in front of the server, 1 by default. If it is too high, clients can fake their IP address. If it is too low, all clients share one rate limit |
 | `PORT` | no | 3000 by default |
