@@ -1,14 +1,18 @@
-<form (submit)="onSubmit($event)" novalidate>
-  <div class="field">
-    <label for="resend-email">Send the verification email again to</label>
-    <input id="resend-email" type="email" autocomplete="email" class="input" [formControl]="email"
-      [attr.aria-invalid]="submitted && email.invalid" aria-describedby="resend-email-error" />
-    <app-field-error id="resend-email-error" label="Email" [control]="email" [show]="submitted" />
-  </div>
-  <button type="submit" class="btn btn--line" [disabled]="loading" [attr.aria-busy]="loading">Resend</button>
+<form appFocusInvalid (submit)="onSubmit($event)" novalidate>
+  @if (!address) {
+    <div class="field">
+      <label for="resend-email">Email</label>
+      <input id="resend-email" type="email" autocomplete="email" class="input" [formControl]="email"
+        [attr.aria-invalid]="submitted && email.invalid" aria-describedby="resend-email-error" />
+      <app-field-error id="resend-email-error" label="Email" [control]="email" [show]="submitted" />
+    </div>
+  }
+  <button type="submit" class="btn btn--block" [class.btn--line]="address" [attr.aria-busy]="loading">
+    {{ address ? 'Send the email again' : 'Send a new link' }}
+  </button>
   <div role="status">
     @if (message) {
-      <p>{{ message }}</p>
+      <p class="sent">{{ message }}</p>
     }
     @if (error) {
       <p class="error">{{ error }}</p>

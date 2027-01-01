@@ -1,26 +1,32 @@
 @switch (state) {
   @case ('loading') {
-    <span class="loading loading-ring loading-lg text-primary" role="status" aria-label="Verifying your email"></span>
+    <h1>Verifying your email</h1>
+    <div class="pull" aria-hidden="true"></div>
+    <p role="status">This takes a second, or up to a minute when the server was asleep.</p>
   }
   @case ('verified') {
-    <div class="flex flex-col items-center justify-center h-screen">
-      <img src="assets/valid.svg" alt="" class="w-12 h-12" />
-      <h1 class="text-2xl font-bold text-success mt-4">Email Verified</h1>
-      @if (authService.user$ | async) {
-        <a routerLink="/dashboard" class="btn btn-success btn-wide rounded-full mt-4">Go to the dashboard</a>
-      } @else {
-        <p class="text-base text-center text-success mt-2">You can now login to your account</p>
-        <a routerLink="/auth/login" class="btn btn-success btn-wide rounded-full mt-4">Login</a>
-      }
-    </div>
+    <h1 appFocusHeading>Your email is verified</h1>
+    @if (authService.user$ | async) {
+      <p class="lead">You're already logged in.</p>
+      <a routerLink="/dashboard" class="btn">Go to your dashboard</a>
+    } @else {
+      <p class="lead">Your account is ready. Log in to create your first link.</p>
+      <a routerLink="/auth/login" class="btn">Log in</a>
+    }
+  }
+  @case ('refused') {
+    <h1 appFocusHeading>{{ token ? "This link doesn't work" : 'This link is incomplete' }}</h1>
+    @if (token) {
+      <p class="lead">Links work once, for 12 hours. If you have used it before, your email is verified and you can <a routerLink="/auth/login">log in</a>.</p>
+    } @else {
+      <p class="lead">Part of the address is missing. Open it from the email again, or get a new one.</p>
+    }
+    <app-resend-verification />
+    <p class="next"><a routerLink="/auth/login">Back to the login page</a></p>
   }
   @case ('failed') {
-    <div class="flex flex-col items-center justify-center h-screen w-full max-w-lg px-4">
-      <img src="assets/invalid.svg" alt="" class="w-12 h-12 fill-white" />
-      <h1 class="text-2xl font-bold text-error mt-4">Verification failed</h1>
-      <p class="text-base text-center text-error mt-2" role="alert">{{ error }}</p>
-      <app-resend-verification class="w-full mt-8" />
-      <a routerLink="/auth/login" class="link mt-6">Back to login</a>
-    </div>
+    <h1 appFocusHeading>We couldn't check your link</h1>
+    <p class="lead">{{ error }}</p>
+    <button type="button" class="btn" (click)="verify()">Try again</button>
   }
 }

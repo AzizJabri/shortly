@@ -1,21 +1,25 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NewPasswordFieldsComponent } from '../../components/new-password-fields/new-password-fields.component';
 import { errorMessage } from '../../helpers/error-message';
+import { FocusInvalidDirective } from '../../helpers/focus-invalid.directive';
 import { mustMatch, strongPassword } from '../../helpers/validators';
-import { AlertService } from '../../services/alert.service';
+import { FocusHeadingDirective } from '../../layouts/auth/focus-heading.directive';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-reset-password',
-  imports: [ReactiveFormsModule, RouterLink, NewPasswordFieldsComponent],
+  imports: [ReactiveFormsModule, RouterLink, FocusHeadingDirective, FocusInvalidDirective, NewPasswordFieldsComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
-  templateUrl: './reset-password.component.html'
+  templateUrl: './reset-password.component.html',
+  styleUrl: './reset-password.component.scss'
 })
 export class ResetPasswordComponent {
   readonly token = inject(ActivatedRoute).snapshot.queryParamMap.get('token') ?? '';
+  state: 'form' | 'incomplete' | 'refused' | 'changed' = this.token ? 'form' : 'incomplete';
   readonly form = inject(NonNullableFormBuilder).group(
     {
       password: ['', [Validators.required, strongPassword]],
@@ -29,7 +33,7 @@ export class ResetPasswordComponent {
 
   private readonly destroyRef = inject(DestroyRef);
 
-  constructor(private router: Router, private authService: AuthService, private alertService: AlertService) {}
+  constructor(private authService: AuthService) {}
 
   onSubmit(): void {
     this.submitted = true;
@@ -45,12 +49,16 @@ export class ResetPasswordComponent {
         next: () => {
           // Any session open in this browser was started with the old password.
           this.authService.logout();
-          this.alertService.success('Password changed, you can now log in', { keepAfterRouteChange: true });
-          this.router.navigateByUrl('/auth/login');
+          this.state = 'changed';
         },
         error: (error: unknown) => {
           this.loading = false;
-          this.error = errorMessage(error);
+          // The password follows the same rules as on the server, so what it refuses is the link.
+          if (error instanceof HttpErrorResponse && error.status === 400) {
+            this.state = 'refused';
+          } else {
+            this.error = errorMessage(error);
+          }
         }
       });
   }

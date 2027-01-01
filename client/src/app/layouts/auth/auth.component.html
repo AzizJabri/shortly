@@ -1,11 +1,14 @@
 <div class="side">
   <app-wordmark />
-  <main>
+  <main #content>
     <router-outlet />
   </main>
 </div>
-<div class="tape" aria-hidden="true">
-  @for (mark of marks; track mark) {
-    <span>{{ mark }}</span>
-  }
+<div class="tape" aria-hidden="true" [style.--pulled.px]="pulled()">
+  <div class="blade">
+    @for (mark of marks; track mark) {
+      <span>{{ mark < pulled() - 36 ? mark : '' }}</span>
+    }
+  </div>
+  <div class="hook"></div>
 </div>
