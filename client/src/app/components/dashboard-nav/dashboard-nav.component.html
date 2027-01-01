@@ -3,9 +3,9 @@
   <nav aria-label="Main">
     <a routerLink="/dashboard" routerLinkActive="current" ariaCurrentWhenActive="page">Overview</a>
     <a routerLink="/links" routerLinkActive="current" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">Links</a>
-    <a class="create" routerLink="/links/new" routerLinkActive="current" ariaCurrentWhenActive="page">New link</a>
     <a routerLink="/plans" routerLinkActive="current" ariaCurrentWhenActive="page">Plans</a>
     <a routerLink="/settings" routerLinkActive="current" ariaCurrentWhenActive="page">Settings</a>
+    <a class="create" routerLink="/links/new" routerLinkActive="current" ariaCurrentWhenActive="page">New link</a>
   </nav>
   <div class="quota">
     @if (authService.user?.plan === 'premium') {
@@ -16,9 +16,9 @@
           [attr.aria-valuenow]="today.links" [attr.aria-valuemax]="today.limit">
           @for (used of slots(today.links, today.limit); track $index) {<i [class.used]="used"></i>}
         </span>
-        <span>{{ today.links }} of {{ today.limit }}<span class="today"> today</span></span>
+        <span>{{ today.links }} of {{ today.limit }} today</span>
       }
     }
   </div>
-  <button type="button" class="btn btn--plain" (click)="logout()">Log out</button>
+  <button type="button" class="btn btn--plain logout" (click)="logout()">Log out</button>
 </header>
