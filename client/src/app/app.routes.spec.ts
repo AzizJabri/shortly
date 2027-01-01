@@ -1,4 +1,4 @@
-import { HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, TestRequest } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -42,8 +42,14 @@ describe('routes and guards', () => {
   it('sends the user to the login page when the API is down, without losing the tokens', async () => {
     localStorage.setItem('access_token', 'access');
     const navigation = RouterTestingHarness.create('/plans');
-    await new Promise(resolve => setTimeout(resolve, 200));
-    http.expectOne(`${API}/auth/me`).error(new ProgressEvent('error'));
+    // The guard runs once the lazy routes are downloaded, however long that takes.
+    let requests: TestRequest[] = [];
+    while (!requests.length) {
+      await new Promise(resolve => setTimeout(resolve, 10));
+      requests = http.match(`${API}/auth/me`);
+    }
+    expect(requests.length).toBe(1);
+    requests[0].error(new ProgressEvent('error'));
     await navigation;
     expect(router.url).toContain('/auth/login');
     expect(localStorage.getItem('access_token')).toBe('access');
