@@ -1,6 +1,6 @@
 # Shortly API
 
-Express and MongoDB backend of Shortly. Needs Node.js 20.19 or later.
+Express and MongoDB backend of Shortly. Needs Node.js 24.
 
 ## Setup
 

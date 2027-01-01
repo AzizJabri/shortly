@@ -13,7 +13,7 @@
     "test": "cross-env NODE_ENV=test node --test"
   },
   "dependencies": {
-    "bcrypt": "^5.1.1",
+    "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "cross-env": "^7.0.3",
@@ -22,7 +22,7 @@
     "express-rate-limit": "^7.5.1",
     "helmet": "^8.3.1",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^8.24.15",
+    "mongoose": "^9.14.2",
     "morgan": "^1.12.1",
     "qrcode": "^1.5.4",
     "resend": "^6.51.3",
@@ -33,9 +33,7 @@
     "nodemon": "^3.1.15",
     "supertest": "^7.3.2"
   },
-  "overrides": {
-    "mongoose": {
-      "mongodb": "^6.22.0"
-    }
+  "engines": {
+    "node": "24.x"
   }
 }

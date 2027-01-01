@@ -24,7 +24,8 @@ const reserveCreation = async (user) => {
     };
     const result = await User.updateOne(
         { _id: user._id, $expr: { $lt: [{ $size: recent }, FREE_DAILY_LIMIT] } },
-        [{ $set: { recentLinkCreations: { $concatArrays: [recent, [now]] } } }]
+        [{ $set: { recentLinkCreations: { $concatArrays: [recent, [now]] } } }],
+        { updatePipeline: true }
     );
     return result.modifiedCount === 1 ? now : null;
 };
