@@ -13,9 +13,9 @@ export const routes: Routes = [
     path: '',
     component: DashboardLayout,
     children: [
-      { path: 'dashboard', title: 'Dashboard | Shortly', component: DashboardComponent },
+      { path: 'dashboard', title: 'Overview | Shortly', component: DashboardComponent },
       { path: 'links', title: 'Links | Shortly', component: ListComponent },
-      { path: 'links/new', title: 'Create a link | Shortly', component: CreateComponent },
+      { path: 'links/new', title: 'New link | Shortly', component: CreateComponent },
       { path: 'links/edit/:id', title: 'Edit link | Shortly', component: UpdateComponent },
       { path: 'links/:id/stats', title: 'Link statistics | Shortly', component: LinkStatsComponent },
       { path: 'plans', title: 'Plans | Shortly', component: PlansComponent },
