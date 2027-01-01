@@ -1,20 +1,19 @@
-<dt>{{ title }}</dt>
-<dd class="value">{{ value.toLocaleString('en-US') }}</dd>
+<dt>{{ label }}</dt>
+<dd class="value">{{ figure }}</dd>
 @if (change) {
   <dd class="change" [class.up]="change.type === 'increase'" [class.down]="change.type === 'decrease'">
     @switch (change.type) {
       @case ('increase') {
-        Up {{ change.percentage }}%
+        Up {{ percentage }}%
       }
       @case ('decrease') {
-        Down {{ change.percentage }}%
+        Down {{ percentage }}%
       }
       @default {
         No change
       }
     }
   </dd>
-}
-@if (caption) {
-  <dd class="muted">{{ caption }}</dd>
+} @else if (caption) {
+  <dd class="change muted">{{ caption }}</dd>
 }

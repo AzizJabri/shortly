@@ -1,0 +1,39 @@
+:host {
+  display: block;
+}
+
+.head {
+  align-items: baseline;
+  border-bottom: 2px solid var(--ink);
+  column-gap: var(--s5);
+  display: flex;
+  flex-wrap: wrap;
+  padding-bottom: var(--s2);
+
+  a {
+    line-height: 44px;
+  }
+}
+
+.rows > :last-child {
+  border: 0;
+}
+
+.skeleton {
+  height: 22rem;
+  margin-top: var(--s3);
+}
+
+[role='alert'] {
+  display: grid;
+  gap: var(--s3);
+  justify-items: start;
+  padding-top: var(--s4);
+}
+
+@media (max-width: 560px) {
+  :host {
+    margin-inline: calc(var(--edge) * -1);
+    padding-inline: var(--edge);
+  }
+}

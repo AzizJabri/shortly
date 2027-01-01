@@ -2,6 +2,7 @@ import { Component, EventEmitter, inject, Input, OnInit, Output, ChangeDetection
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { httpUrl, notBlank } from '../../helpers/validators';
 import { Link } from '../../models/link';
+import { DestinationComponent } from '../destination/destination.component';
 import { FieldErrorComponent } from '../field-error/field-error.component';
 import { TapeComponent } from '../tape/tape.component';
 
@@ -10,16 +11,17 @@ export interface LinkFormValue {
   long_url: string;
 }
 
-/** Form shared by the pages that create and edit a link. */
+/** Form shared by the pages that create and edit a link. What is projected goes next to the button. */
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-link-form',
-  imports: [ReactiveFormsModule, FieldErrorComponent, TapeComponent],
+  imports: [ReactiveFormsModule, DestinationComponent, FieldErrorComponent, TapeComponent],
   templateUrl: './link-form.component.html',
-  styles: `form { display: grid; gap: var(--s6); } app-tape { margin-top: var(--s1); } .btn { justify-self: start; min-width: 11rem; }`
+  styleUrl: './link-form.component.scss'
 })
 export class LinkFormComponent implements OnInit {
   @Input({ required: true }) submitLabel = '';
+  @Input() longLabel = 'Long link';
   @Input() link?: Link;
   @Input() loading = false;
   @Output() saved = new EventEmitter<LinkFormValue>();
@@ -47,6 +49,8 @@ export class LinkFormComponent implements OnInit {
 
   onSubmit(): void {
     this.submitted = true;
+    // With Enter in the first field there was no blur.
+    this.suggestTitle();
     if (this.form.invalid || this.loading) {
       return;
     }

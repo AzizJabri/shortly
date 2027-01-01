@@ -18,6 +18,7 @@ nav {
     font-weight: 600;
     padding: 0 var(--s4);
     text-decoration: none;
+    white-space: nowrap;
 
     &:hover {
       text-decoration: underline;
@@ -34,7 +35,6 @@ nav {
     color: var(--paper);
     font-weight: 700;
     min-height: 44px;
-    order: 1;
     margin-left: var(--s3);
 
     &.current {
@@ -42,6 +42,10 @@ nav {
       background: var(--ink);
     }
   }
+}
+
+.logout {
+  flex: none;
 }
 
 .quota {
@@ -73,13 +77,19 @@ nav {
   }
 }
 
+@media (max-width: 1000px) {
+  header {
+    gap: var(--s4);
+  }
+
+  nav a {
+    padding: 0 var(--s3);
+  }
+}
+
 @media (max-width: 860px) {
   header {
     height: 60px;
-  }
-
-  .today {
-    display: none;
   }
 
   nav {
@@ -104,7 +114,20 @@ nav {
     .create {
       align-self: stretch;
       margin: 0;
-      order: 0;
     }
+  }
+}
+
+@media (max-width: 400px) {
+  header {
+    gap: var(--s3);
+  }
+
+  .quota {
+    gap: var(--s2);
+  }
+
+  .meter i {
+    width: 9px;
   }
 }

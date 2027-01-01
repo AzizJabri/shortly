@@ -48,7 +48,8 @@ colour is never the only signal. One `h1` per page.
 | `.skeleton` | Loading placeholder with the final size |
 | `app-tape` | `length`, and `from` to pull it in |
 | `app-destination`, `app-copy-button`, `li[app-link-row]` | Links, everywhere they are listed |
-| `app-stat` (inside a `dl`), `app-clicks-chart`, `app-breakdown`, `app-range-select` | Statistics |
+| `app-clicks-ruler` (with `div[app-stat]`), `app-clicks-chart`, `app-breakdown`, `app-range-select` | Statistics |
+| `app-link-creator` | The form, its result and the daily limit, in place |
 | `app-modal`, `app-confirm-dialog`, `app-qr-dialog` | Only for QR codes and destructive confirmations |
 | `app-upgrade-prompt` | In place of a Premium feature |
 | `app-wordmark`, `app-navbar`, `app-footer`, `app-dashboard-nav` | Frames |

@@ -1,6 +1,8 @@
 :host {
-  display: block;
-  font-size: var(--t-small);
+  align-items: baseline;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
 }
 
 dt {
@@ -12,15 +14,19 @@ dd {
 }
 
 .value {
-  font-size: var(--t-1);
+  font-size: 1.625rem;
   font-stretch: 112%;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   line-height: 1.1;
+  text-align: right;
 }
 
 .change {
-  font-weight: 700;
+  font-size: var(--t-small);
+  font-weight: 600;
+  justify-self: start;
+  line-height: 1.2;
 }
 
 .up {
@@ -29,4 +35,14 @@ dd {
 
 .down {
   color: var(--danger);
+}
+
+@media (max-width: 480px) {
+  dt {
+    font-size: 0.9375rem;
+  }
+
+  .value {
+    font-size: 1.375rem;
+  }
 }

@@ -12,12 +12,15 @@ import { DestinationComponent } from '../destination/destination.component';
   selector: 'li[app-link-row]',
   imports: [DatePipe, DecimalPipe, RouterLink, CopyButtonComponent, DestinationComponent],
   templateUrl: './link-row.component.html',
-  styleUrl: './link-row.component.scss'
+  styleUrl: './link-row.component.scss',
+  host: { '[class.selectable]': 'selectable', '[class.selected]': 'selected' }
 })
 export class LinkRowComponent {
   @Input({ required: true }) link!: Link;
   /** Premium users also get the statistics and the QR code. */
   @Input() premium = false;
+  /** QR code, edit and delete. Off where the list is only a look at the latest links. */
+  @Input() manage = true;
   @Input() selectable = false;
   @Input() selected = false;
   @Output() toggled = new EventEmitter<void>();

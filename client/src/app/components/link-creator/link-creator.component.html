@@ -1,0 +1,35 @@
+@if (result(); as link) {
+  <section class="result">
+    <h2 tabindex="-1">Link created</h2>
+    <div class="short">
+      <a class="wide" [href]="shortLink()" target="_blank" rel="noopener">{{ shortText() }}</a>
+      <app-copy-button [text]="shortLink()" look="" />
+    </div>
+    <app-tape [length]="shortText().length" [from]="link.long_url.length" />
+    @if (shortText().length >= link.long_url.length) {
+      <p>The long link was already short, so this one saves nothing. You can still see its clicks and change where it leads.</p>
+    }
+    <div class="to"><span>Leads to</span> <app-destination [url]="link.long_url" /></div>
+    @if (limitReached()) {
+      <p>That was the last of your {{ limit() }} links for now. {{ nextAt() ? 'You can create the next one ' + nextAt() + '.' : '' }}</p>
+    }
+    <div class="next">
+      @if (!limitReached()) {
+        <button type="button" class="btn btn--line" (click)="another()">Create another</button>
+      }
+      <a routerLink="/links">Go to your links</a>
+    </div>
+  </section>
+} @else if (limitReached()) {
+  <section class="limit">
+    <h2 tabindex="-1">{{ limit() ? 'You have created ' + limit() + ' links in the last 24 hours' : 'You have reached the daily limit' }}</h2>
+    <p>That is the limit of the Free plan. {{ nextAt() ? 'You can create the next one ' + nextAt() + '.' : 'Each link counts for 24 hours from the moment you created it.' }}
+      Deleting a link doesn't give one back.</p>
+    @if (refused(); as url) {
+      <div class="to"><span>This one was not created:</span> <app-destination [url]="url" /> <app-copy-button [text]="url" /></div>
+    }
+    <p>Your links keep working, and you can still change where they lead. <a routerLink="/links">Go to your links</a></p>
+  </section>
+} @else {
+  <app-link-form submitLabel="Create link" [loading]="loading()" (saved)="save($event)" />
+}

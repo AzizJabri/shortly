@@ -1,8 +1,29 @@
-<div class="flex flex-col md:flex-row justify-center min-h-screen md:mx-12 py-2 md:py-12 items-center space-x-2 space-y-2">
+<h1>{{ notFound ? 'Link not found' : 'Edit link' }}</h1>
+
+@if (notFound) {
+  <section class="state">
+    <p>None of your links ends in “{{ id }}”. It may have been deleted, or it belongs to another account.</p>
+    <a class="btn" routerLink="/links">Go to your links</a>
+  </section>
+} @else if (error) {
+  <section class="state" role="alert">
+    <p class="error">{{ error }}</p>
+    <button type="button" class="btn btn--line btn--sm" (click)="load()">Try again</button>
+  </section>
+} @else {
+  <section class="fixed" aria-labelledby="fixed">
+    <h2 id="fixed">This stays the same</h2>
+    <div class="short">
+      <span class="wide">{{ shortLinkText }}</span>
+      <app-copy-button [text]="shortLink" />
+    </div>
+    <p class="muted">Everyone who already has it will be sent to the new address.</p>
+  </section>
   @if (link) {
-    <app-link-form heading="Update link" description="Enter the URL below to update the link." submitLabel="Update link"
-      [link]="link" [loading]="loading" (saved)="save($event)" />
+    <app-link-form submitLabel="Save changes" longLabel="Leads to" [link]="link" [loading]="loading" (saved)="save($event)">
+      <a routerLink="/links">Cancel</a>
+    </app-link-form>
   } @else {
-    <span class="loading loading-spinner text-primary" role="status" aria-label="Loading"></span>
+    <div class="skeleton form" role="status" aria-label="Loading"></div>
   }
-</div>
+}

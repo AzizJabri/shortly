@@ -1,51 +1,22 @@
-<div class="flex flex-col min-h-screen">
-  <app-search-box class="mb-10" label="Search your links" (searched)="store.searchFor($event)" />
-
-  <div class="flex-grow" [attr.aria-busy]="store.loading">
-    @if (store.error) {
-      <div class="bg-base-200 py-4 rounded-xl text-center" role="alert">
-        <p class="text-error mb-2">{{ store.error }}</p>
-        <button type="button" class="btn btn-sm" (click)="store.load()">Try again</button>
-      </div>
-    } @else if (store.loading && !store.links.length) {
-      <div class="flex justify-center py-4">
-        <span class="loading loading-spinner text-primary" role="status" aria-label="Loading"></span>
-      </div>
-    } @else {
-      <ul [class.opacity-50]="store.loading">
-        @for (link of store.links; track link._id) {
-          <li class="bg-base-200 p-2 px-4 rounded-xl mb-2 shadow-lg border border-base-300">
-            <div class="flex flex-col">
-              <div class="flex items-center justify-between">
-                <p class="text-sm text-primary">{{ link.createdAt | date: 'MMM d, y' }}</p>
-                <button type="button" class="btn btn-ghost btn-sm btn-square hover:text-error" [attr.aria-label]="'Delete ' + link.title" (click)="linkToDelete = link">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true" class="inline-block w-6 h-6 stroke-current">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                  </svg>
-                </button>
-              </div>
-              <h3 class="break-words">{{ link.title }}</h3>
-              <div class="flex items-center justify-between gap-2">
-                <a [href]="shortLink(link.short_url)" target="_blank" rel="noopener" class="text-primary break-all">{{ shortLink(link.short_url) }}</a>
-                <app-copy-button [text]="shortLink(link.short_url)" buttonClass="btn-xs" />
-              </div>
-            </div>
-          </li>
-        } @empty {
-          <li class="bg-base-200 py-2 rounded-xl">
-            <p class="text-center">{{ store.search ? 'No links match your search' : 'No links found' }}</p>
-          </li>
-        }
-      </ul>
-    }
-  </div>
-
-  <div class="flex justify-center items-center">
-    <app-pagination [page]="store.currentPage" [totalPages]="store.totalPages" (pageChange)="store.load($event)" />
-  </div>
+<div class="head">
+  <h2>Latest links</h2>
+  @if (store.totalLinks > store.links.length) {
+    <a routerLink="/links">See all {{ store.totalLinks.toLocaleString('en-US') }} links</a>
+  } @else {
+    <a routerLink="/links">Search, edit or delete links</a>
+  }
 </div>
-
-@if (linkToDelete; as link) {
-  <app-confirm-dialog heading="Delete this link?" [message]="'“' + link.title + '” will stop working and its statistics will be lost.'"
-    [busy]="store.deleting" (confirmed)="delete(link)" (cancelled)="linkToDelete = undefined" />
+@if (store.error) {
+  <div role="alert">
+    <p class="error">{{ store.error }}</p>
+    <button type="button" class="btn btn--line btn--sm" (click)="store.load()">Try again</button>
+  </div>
+} @else if (store.loading && !store.links.length) {
+  <div class="skeleton" role="status" aria-label="Loading"></div>
+} @else {
+  <ul class="rows" [attr.aria-busy]="store.loading">
+    @for (link of store.links; track link._id) {
+      <li app-link-row [link]="link" [premium]="premium" [manage]="false"></li>
+    }
+  </ul>
 }

@@ -1,0 +1,37 @@
+:host {
+  display: grid;
+  gap: var(--s6);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s5);
+  margin-bottom: var(--s4);
+}
+
+.hint {
+  margin-top: var(--s3);
+}
+
+.start {
+  display: grid;
+  gap: var(--s5);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.figures {
+  height: 230px;
+}
+
+.plot {
+  height: 310px;
+}
+
+.problem {
+  display: grid;
+  gap: var(--s3);
+  justify-items: start;
+}

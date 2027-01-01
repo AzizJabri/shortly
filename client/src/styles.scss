@@ -263,7 +263,7 @@ button {
   border-width: 1.5px;
   font-size: 0.9375rem;
   min-height: 44px;
-  padding: var(--s1) 14px;
+  padding: var(--s1) var(--btn-sm-x, 14px);
 }
 
 .btn--block {

@@ -1,7 +1,7 @@
 import { HttpTestingController } from '@angular/common/http/testing';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AlertService } from '../../../services/alert.service';
-import { API, button, element, logIn, makeLink, provideTesting, text } from '../../../testing';
+import { API, button, element, logIn, makeLink, provideTesting, text, type } from '../../../testing';
 import { ListComponent } from './list.component';
 
 describe('ListComponent', () => {
@@ -30,6 +30,7 @@ describe('ListComponent', () => {
     element(fixture, `[aria-label="${label}"]`).click();
     fixture.detectChanges();
   };
+  const confirm = () => element(fixture, 'dialog .btn--danger').click();
   const selected = () => fixture.componentInstance.selectedLinks.map(link => link.short_url);
 
   afterEach(() => localStorage.clear());
@@ -55,7 +56,8 @@ describe('ListComponent', () => {
     expect(selected()).toEqual([]);
     flushList(['c'], 2, 2);
     expect(selected()).toEqual([]);
-    expect(button(fixture, 'Delete Selected').disabled).toBeTrue();
+    expect(text(fixture)).not.toContain('selected');
+    expect(() => button(fixture, 'Delete link')).toThrowError();
   });
 
   it('deletes the selection with one request, then reloads', () => {
@@ -63,10 +65,12 @@ describe('ListComponent', () => {
     flushList(['a', 'b', 'c'], 2, 2);
     click('Select Link a');
     click('Select Link b');
-    button(fixture, 'Delete Selected').click();
+    expect(text(fixture)).toContain('2 selected');
+    button(fixture, 'Delete 2 links').click();
     fixture.detectChanges();
     expect(element(fixture, 'dialog').innerText).toContain('2 links');
-    button(fixture, 'Delete').click();
+    http.expectNone({ method: 'POST', url: `${API}/links/bulk-delete` });
+    confirm();
 
     const request = http.expectOne({ method: 'POST', url: `${API}/links/bulk-delete` });
     expect(request.request.body).toEqual({ ids: ['a', 'b'] });
@@ -74,16 +78,71 @@ describe('ListComponent', () => {
     expect(alerts.success).not.toHaveBeenCalled();
     request.flush({ type: 'success', message: 'ok', deleted: 2 });
     flushList(['c'], 1, 1);
-    expect(alerts.success).toHaveBeenCalledOnceWith('2 links deleted successfully');
+    expect(alerts.success).toHaveBeenCalledOnceWith('2 links deleted');
     expect(fixture.nativeElement.querySelector('dialog')).toBeNull();
-    expect(text(fixture)).toContain('Page 1 / 1');
+    expect(text(fixture)).not.toContain('selected');
+    expect(fixture.componentInstance.store.currentPage).toBe(1);
+    expect(fixture.nativeElement.querySelector('app-pagination nav')).toBeNull();
   });
+
+  it('deletes one link only after a confirmation', () => {
+    create();
+    flushList(['a', 'b'], 2, 2);
+    expect(text(fixture)).toContain('Page 2 of 2');
+    click('Delete Link a');
+    http.expectNone(r => r.method === 'DELETE');
+    button(fixture, 'Cancel').click();
+    fixture.detectChanges();
+    http.expectNone(r => r.method === 'DELETE');
+
+    click('Delete Link a');
+    confirm();
+    http.expectOne({ method: 'DELETE', url: `${API}/links/a` }).flush({ type: 'success', message: 'ok' });
+    const reload = expectList();
+    expect(reload.request.params.get('page')).toBe('2');
+    reload.flush({ type: 'success', links: [makeLink('b')], currentPage: 1, totalPages: 1, totalLinks: 1 });
+    fixture.detectChanges();
+    expect(alerts.success).toHaveBeenCalledOnceWith('Link deleted');
+    expect(text(fixture)).not.toContain('Link a');
+  });
+
+  it('offers to try again after an error, and to create the first link', () => {
+    create();
+    expectList().error(new ProgressEvent('error'));
+    fixture.detectChanges();
+    expect(text(fixture)).toContain('Could not reach the server');
+    button(fixture, 'Try again').click();
+    flushList([]);
+    expect(text(fixture)).toContain('No links yet');
+    expect(element(fixture, '.state a').getAttribute('href')).toBe('/links/new');
+  });
+
+  it('ignores the answer to an outdated search, and can clear the search', fakeAsync(() => {
+    create();
+    flushList(['a']);
+    type(fixture, 'input[type=search]', 'x');
+    tick(300);
+    const outdated = expectList();
+    type(fixture, 'input[type=search]', 'xy');
+    tick(300);
+    expect(outdated.cancelled).toBeTrue();
+    const request = expectList();
+    expect(request.request.params.get('search')).toBe('xy');
+    request.flush({ type: 'success', links: [], currentPage: 1, totalPages: 1, totalLinks: 0 });
+    fixture.detectChanges();
+    expect(text(fixture)).toContain('No links match “xy”');
+
+    button(fixture, 'Clear the search').click();
+    tick(300);
+    flushList(['a']);
+    expect(text(fixture)).toContain('Link a');
+  }));
 
   it('reports a failed deletion', () => {
     create();
     flushList(['a']);
     click('Delete Link a');
-    button(fixture, 'Delete').click();
+    confirm();
     http.expectOne({ method: 'DELETE', url: `${API}/links/a` })
       .flush({ type: 'error', message: 'Link not found' }, { status: 404, statusText: 'Not Found' });
     expect(alerts.error).toHaveBeenCalledOnceWith('Link not found');
@@ -106,9 +165,11 @@ describe('ListComponent', () => {
     expect(element<HTMLImageElement>(fixture, 'dialog img').src).toBe('data:image/png;base64,AAAA');
   });
 
-  it('has no QR codes for free users', () => {
+  it('has no QR codes and statistics for free users, and says where they would be', () => {
     create();
     flushList(['a']);
     expect(fixture.nativeElement.querySelector('[aria-label="QR code of Link a"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[aria-label="Statistics of Link a"]')).toBeNull();
+    expect(element(fixture, 'app-upgrade-prompt').innerText).toContain('Premium adds statistics and a QR code');
   });
 });
