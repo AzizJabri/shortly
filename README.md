@@ -27,7 +27,7 @@ The project uses the following MongoDB schemas:
 - **ResetToken**: Password reset tokens, stored hashed.
 
 ## Getting Started
-You need Node.js 24.
+You need Node.js 24.15 or newer (24.x).
 
 ```bash
 git clone https://github.com/AzizJabri/shortly.git
