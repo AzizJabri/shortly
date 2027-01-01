@@ -23,51 +23,32 @@ The project uses the following MongoDB schemas:
 - **Link**: Stores data for links created by registered users.
 - **Click**: Tracks click metrics for each link, including timestamps and other relevant data.
 - **User**: Manages user account information, including subscription status.
-- **Token**: Handles authentication tokens for secure user sessions.
+- **Token**: Email verification tokens.
+- **ResetToken**: Password reset tokens, stored hashed.
 
 ## Getting Started
-### Prerequisites
-- Node.js (v16 or higher)
-- MongoDB
-- Angular CLI
-- npm or yarn
+You need Node.js 20 or newer.
 
-### Installation
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/your-username/shortly.git
-   ```
-2. Navigate to the project directory:
-   ```bash
-   cd shortly
-   ```
-3. Install backend dependencies:
-   ```bash
-   cd backend
-   npm install
-   ```
-4. Install frontend dependencies:
-   ```bash
-   cd ../frontend
-   npm install
-   ```
-5. Set up environment variables:
-   - Create a `.env` file in the `backend` directory with the following:
-     ```env
-     MONGODB_URI=your_mongodb_connection_string
-     PORT=3000
-     JWT_SECRET=your_jwt_secret
-     ```
-6. Start the backend server:
-   ```bash
-   cd backend
-   npm start
-   ```
-7. Start the frontend development server:
-   ```bash
-   cd frontend
-   ng serve
-   ```
+```bash
+git clone https://github.com/AzizJabri/shortly.git
+cd shortly
+
+# API on http://localhost:3000, with an in-memory database and sample data
+cd server
+npm install
+npm run dev:memory
+
+# Website on http://localhost:4200, in another terminal
+cd client
+npm install
+npm start
+```
+
+The sample users are `free@example.com` and `premium@example.com`, both with the password `Password123`.
+Emails are printed in the API console.
+
+To use your own database and [Resend](https://resend.com) account, and to run the tests, see
+[server/README.md](server/README.md) and [client/README.md](client/README.md).
 
 ### Usage
 - Access the application at `http://localhost:4200` (or the deployed URL: [shortly.azizjb.tn](https://shortly.azizjb.tn)).
