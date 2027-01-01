@@ -1,11 +1,14 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { WordmarkComponent } from '../../components/wordmark/wordmark.component';
 
+/** For wrong addresses, and for the visitors of a short link that is unknown or has expired. */
 @Component({
   selector: 'app-not-found',
-  imports: [RouterLink],
+  imports: [RouterLink, WordmarkComponent],
   templateUrl: './not-found.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './not-found.component.scss'
 })
-export class NotFoundComponent {}
+export class NotFoundComponent {
+  readonly marks = Array.from({ length: 7 }, (_, i) => (i + 1) * 50);
+}

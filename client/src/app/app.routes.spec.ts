@@ -75,8 +75,8 @@ describe('routes and guards', () => {
 
   it('shows the 404 page on /not-found and on unknown urls', async () => {
     const harness = await RouterTestingHarness.create('/not-found');
-    expect(harness.routeNativeElement?.textContent).toContain('Page Not Found');
+    expect(harness.routeNativeElement?.textContent).toContain('There is nothing at the end of this link.');
     await harness.navigateByUrl('/nope/nope');
-    expect(harness.routeNativeElement?.textContent).toContain('Page Not Found');
+    expect(harness.routeNativeElement?.textContent).toContain('There is nothing at the end of this link.');
   });
 });
