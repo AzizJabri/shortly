@@ -32,19 +32,28 @@ a:not(.btn) {
   }
 }
 
-/* The two pages move to a second line, nothing hides behind a menu. */
+/* Everything but the button moves to a second line, nothing hides behind a menu. */
 @media (max-width: 560px) {
   header {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding-bottom: 0;
   }
 
   .account {
-    margin-left: auto;
+    display: contents;
+  }
+
+  .btn {
+    grid-area: 1 / 2;
   }
 
   nav {
+    grid-row: 2;
     margin: 0;
-    order: 1;
-    width: 100%;
+  }
+
+  .account a:not(.btn) {
+    justify-self: end;
   }
 }
