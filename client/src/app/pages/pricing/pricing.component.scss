@@ -1,0 +1,198 @@
+.field {
+  background: var(--tape);
+  border-bottom: 2px solid var(--ink);
+  overflow-x: clip;
+  padding: clamp(16px, 3vw, 40px) var(--edge) clamp(48px, 7vw, 88px);
+}
+
+h1 {
+  font-size: clamp(1.75rem, 7.2vw, 5.25rem);
+  line-height: 1;
+
+  span {
+    display: block;
+  }
+
+  .long {
+    font-size: 1.08em;
+    font-stretch: 62%;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    margin-top: 0.06em;
+  }
+}
+
+figure {
+  --unit: clamp(44px, 8vw, 132px);
+  margin-top: clamp(36px, 5vw, 72px);
+}
+
+figcaption {
+  font-weight: 700;
+  margin-bottom: var(--s3);
+}
+
+/* All three start at zero and share the ruler under them. */
+.bars {
+  border-left: 2px solid var(--ink);
+  display: grid;
+  gap: var(--s4);
+  padding-bottom: var(--s4);
+
+  li {
+    display: grid;
+    gap: 6px;
+  }
+
+  p {
+    padding-left: var(--s3);
+  }
+
+  b {
+    font-stretch: 125%;
+    font-weight: 800;
+    margin-right: var(--s1);
+  }
+}
+
+.bar {
+  background: var(--ink);
+  height: clamp(36px, 4.4vw, 64px);
+  width: calc(var(--n) * var(--unit));
+}
+
+/* Hollow, because nobody can have it yet. */
+.endless .bar {
+  background: none;
+  border: 2px solid var(--ink);
+  border-width: 2px 0;
+  margin-right: calc(-1 * var(--edge));
+  width: auto;
+}
+
+.ruler {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(var(--unit) - 2px), var(--ink) calc(var(--unit) - 2px) var(--unit)) 0 0 / 100% 18px no-repeat;
+  border-left: 2px solid var(--ink);
+  border-top: 2px solid var(--ink);
+  display: flex;
+  margin-right: calc(-1 * var(--edge));
+  overflow: hidden;
+
+  span {
+    flex: none;
+    font-size: var(--t-small);
+    font-weight: 700;
+    padding: 4px 8px 0 0;
+    text-align: right;
+    width: var(--unit);
+  }
+}
+
+.compare {
+  padding: clamp(56px, 8vw, 112px) var(--edge);
+}
+
+h2 {
+  font-size: var(--t-1);
+}
+
+table {
+  border-collapse: collapse;
+  margin-top: var(--s6);
+  max-width: 90rem;
+  table-layout: fixed;
+  width: 100%;
+}
+
+th,
+td {
+  border-bottom: 1px solid var(--rule-strong);
+  padding: var(--s4) var(--s5) var(--s4) 0;
+  text-align: left;
+  vertical-align: baseline;
+}
+
+thead {
+  th,
+  td {
+    border-bottom: 2px solid var(--ink);
+  }
+
+  th {
+    font-size: var(--t-2);
+    font-stretch: 125%;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+}
+
+.strong td {
+  font-size: var(--t-3);
+  font-weight: 800;
+}
+
+.none {
+  color: var(--ink-2);
+}
+
+.plan {
+  display: none;
+}
+
+.start :is(th, td) {
+  border: 0;
+  padding-top: var(--s5);
+}
+
+@media (max-width: 860px) {
+  table,
+  tbody,
+  tr,
+  th,
+  td {
+    display: block;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tr {
+    border-top: 2px solid var(--ink);
+    padding: var(--s3) 0 var(--s5);
+  }
+
+  tbody th {
+    border: 0;
+    font-size: var(--t-3);
+    font-stretch: 112%;
+    font-weight: 800;
+    padding: 0 0 var(--s2);
+  }
+
+  td,
+  .start td {
+    align-items: baseline;
+    border-bottom: 1px solid var(--rule);
+    display: grid;
+    gap: var(--s4);
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    padding: var(--s2) 0;
+
+    &:last-child {
+      border: 0;
+    }
+  }
+
+  .plan {
+    color: var(--ink-2);
+    display: inline;
+    font-size: var(--t-small);
+    font-weight: 400;
+  }
+
+  .btn {
+    justify-self: start;
+  }
+}

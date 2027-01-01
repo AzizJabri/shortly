@@ -25,13 +25,13 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'login' },
       {
         path: 'login',
-        title: 'Login | Shortly',
+        title: 'Log in | Shortly',
         canActivate: [noAuthGuard],
         loadComponent: () => import('./pages/login/login.component').then(m => m.LoginComponent)
       },
       {
         path: 'register',
-        title: 'Register | Shortly',
+        title: 'Create account | Shortly',
         canActivate: [noAuthGuard],
         loadComponent: () => import('./pages/register/register.component').then(m => m.RegisterComponent)
       },

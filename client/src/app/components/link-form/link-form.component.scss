@@ -1,0 +1,41 @@
+form {
+  display: grid;
+  gap: var(--s6);
+}
+
+/* What is long is condensed, and more of it fits. */
+#long_url {
+  font-size: 1.125rem;
+  font-stretch: 75%;
+}
+
+app-tape {
+  margin-top: var(--s1);
+}
+
+.before {
+  column-gap: var(--s2);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--t-small);
+
+  app-destination {
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+}
+
+.title {
+  max-width: 34rem;
+}
+
+.end {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s5);
+}
+
+.btn {
+  min-width: 11rem;
+}

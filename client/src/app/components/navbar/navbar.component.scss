@@ -1,0 +1,59 @@
+header {
+  align-items: center;
+  background: var(--tape);
+  column-gap: var(--s5);
+  display: flex;
+  min-height: 80px;
+  padding: var(--s3) var(--edge);
+}
+
+nav,
+.account {
+  align-items: center;
+  column-gap: var(--s5);
+  display: flex;
+}
+
+nav {
+  margin-left: auto;
+}
+
+a:not(.btn) {
+  align-items: center;
+  display: inline-flex;
+  font-weight: 600;
+  min-height: 44px;
+  text-decoration: none;
+
+  &:hover,
+  &.current {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* Everything but the button moves to a second line, nothing hides behind a menu. */
+@media (max-width: 560px) {
+  header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding-bottom: 0;
+  }
+
+  .account {
+    display: contents;
+  }
+
+  .btn {
+    grid-area: 1 / 2;
+  }
+
+  nav {
+    grid-row: 2;
+    margin: 0;
+  }
+
+  .account a:not(.btn) {
+    justify-self: end;
+  }
+}

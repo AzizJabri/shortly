@@ -1,42 +1,52 @@
-<div class="flex flex-col md:flex-row justify-between md:mx-12 py-2 md:py-12 items-center space-x-2 space-y-2" [attr.aria-busy]="!stats">
-  <div class="stats shadow w-full bg-base-300">
-    <app-stat title="Total Links Clicks" [value]="stats?.totalClicks ?? 0"></app-stat>
-  </div>
-  <div class="stats shadow w-full bg-base-300">
-    <app-stat title="Clicks in the last 30 days" [value]="stats?.clicksLast30Days ?? 0" [caption]="stats?.monthIntervalName ?? ''" [change]="$safeNavigationMigration(stats?.changes?.last30Days)"></app-stat>
-  </div>
-  <div class="stats shadow w-full bg-base-300">
-    <app-stat title="Clicks in the last 7 days" [value]="stats?.clicksLast7Days ?? 0" [change]="$safeNavigationMigration(stats?.changes?.last7Days)"></app-stat>
-  </div>
-  <div class="stats shadow w-full bg-base-300">
-    <app-stat title="Clicks in the last 24 hours" [value]="stats?.clicksLast24Hours ?? 0" [change]="$safeNavigationMigration(stats?.changes?.last24Hours)"></app-stat>
-  </div>
-</div>
+<h1>Overview</h1>
 
-<div class="flex flex-col md:flex-row md:mx-12 py-2 md:space-x-3 space-y-3 md:space-y-0 z-0">
-  <div class="w-full md:w-1/3 bg-base-200 rounded-lg p-5">
-    <app-links-list></app-links-list>
-  </div>
-  <div class="w-full md:w-2/3 bg-base-200 rounded-lg p-5 min-w-0">
-    @if (isPremium) {
-      <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
-        <h2 class="text-lg font-bold text-white">Clicks per day</h2>
+@if (isNew) {
+  <section class="start" aria-label="Create your first link">
+    <p>{{ created ? 'This page will show how often your links are clicked.' : 'You have no links yet. Paste a long one to make your first.' }}</p>
+    <app-link-creator (created)="onCreated()" />
+  </section>
+} @else {
+  <section class="sheet" [attr.aria-busy]="!stats">
+    <h2 class="sr-only">Clicks on all your links</h2>
+    @if (statsError) {
+      <div class="problem" role="alert">
+        <p class="error">{{ statsError }}</p>
+        <button type="button" class="btn btn--line btn--sm" (click)="loadStats()">Try again</button>
+      </div>
+    } @else if (!stats || (store.loading && !store.loaded)) {
+      <div class="skeleton figures" role="status" aria-label="Loading"></div>
+    } @else if (stats.totalClicks) {
+      <app-clicks-ruler [stats]="stats" />
+      <p class="hint">
+        Clicks on all your links. Each period is part of the one above it.@if (isPremium) { Up and down compare it with the same time before.}
+      </p>
+    } @else {
+      <p class="none">No clicks yet. They are counted as soon as somebody opens one of your links.</p>
+    }
+  </section>
+
+  @if (!isPremium) {
+    <app-upgrade-prompt message="Premium adds clicks per day, and the referrers, platforms and browsers of each link." />
+  } @else if (!stats || stats.totalClicks) {
+    <section class="sheet">
+      <div class="head">
+        <h2>Clicks per day</h2>
         <app-range-select [days]="days" (daysChange)="loadClicks($event)" />
       </div>
       @if (clicksError) {
-        <div class="text-center py-16" role="alert">
-          <p class="text-error mb-2">{{ clicksError }}</p>
-          <button type="button" class="btn btn-sm" (click)="loadClicks(days)">Try again</button>
+        <div class="problem" role="alert">
+          <p class="error">{{ clicksError }}</p>
+          <button type="button" class="btn btn--line btn--sm" (click)="loadClicks(days)">Try again</button>
         </div>
       } @else if (series) {
-        <app-clicks-chart class="block" [class.opacity-50]="loadingClicks" [attr.aria-busy]="loadingClicks" [series]="series" />
+        <app-clicks-chart [attr.aria-busy]="loadingClicks" [series]="series" />
       } @else {
-        <div class="flex justify-center py-16">
-          <span class="loading loading-spinner loading-lg text-primary" role="status" aria-label="Loading"></span>
-        </div>
+        <div class="skeleton plot" role="status" aria-label="Loading"></div>
       }
-    } @else {
-      <app-upgrade-prompt message="Upgrade to premium to see this graph" />
-    }
-  </div>
-</div>
+    </section>
+  }
+}
+
+@if (!isNew || created) {
+  <app-links-list class="sheet" />
+}

@@ -20,7 +20,7 @@ describe('AppComponent', () => {
     expect(page.querySelector('router-outlet')).toBeTruthy();
     tick(3000);
     fixture.detectChanges();
-    expect(page.textContent).toContain('our backend is starting');
+    expect(page.textContent).toContain('Waking the server up');
 
     TestBed.inject(HttpTestingController).expectOne(`${API}/auth/me`).flush({ type: 'success', user: makeUser() });
     fixture.detectChanges();

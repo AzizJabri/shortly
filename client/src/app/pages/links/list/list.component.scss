@@ -1,0 +1,117 @@
+header {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s4) var(--s7);
+  justify-content: space-between;
+  margin-bottom: var(--s5);
+}
+
+app-search-box {
+  flex: 0 1 26rem;
+}
+
+.list {
+  --sheet-x: clamp(16px, 2.5vw, 32px);
+  padding-top: 0;
+}
+
+/* Stays in reach while the rows scroll, because it holds what can be done with them. */
+.bar {
+  align-items: center;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule-strong);
+  display: flex;
+  column-gap: var(--s4);
+  min-height: 60px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+
+  label {
+    align-items: center;
+    cursor: pointer;
+    display: flex;
+    font-weight: 600;
+    gap: 14px;
+    min-height: 44px;
+    min-width: 28px;
+  }
+
+  input {
+    accent-color: var(--ink);
+    height: 20px;
+    width: 20px;
+  }
+
+  p {
+    font-size: var(--t-small);
+    margin-left: auto;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
+  b,
+  .btn {
+    white-space: nowrap;
+  }
+
+  .btn--danger {
+    margin-left: auto;
+  }
+}
+
+.rows > :last-child {
+  border: 0;
+}
+
+.list[aria-busy='true'] .rows {
+  opacity: 0.5;
+}
+
+.state {
+  display: grid;
+  gap: var(--s4);
+  justify-items: start;
+}
+
+.list .state {
+  padding: var(--s6) 0;
+}
+
+.loading {
+  padding-top: var(--s5);
+}
+
+.list h2 {
+  overflow-wrap: anywhere;
+}
+
+.line {
+  height: 64px;
+  margin: 0 0 var(--s4);
+}
+
+app-pagination {
+  display: block;
+}
+
+app-upgrade-prompt {
+  margin-top: var(--s5);
+}
+
+@media (max-width: 560px) {
+  /* From edge to edge: the rows need the width. */
+  .list {
+    margin-inline: calc(var(--edge) * -1);
+    padding-inline: var(--edge);
+  }
+
+  .bar {
+    column-gap: 10px;
+  }
+
+  app-search-box {
+    flex: 1 0 100%;
+  }
+}

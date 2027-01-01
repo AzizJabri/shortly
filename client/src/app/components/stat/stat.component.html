@@ -1,22 +1,19 @@
-<div class="stat">
-  <div class="stat-title">{{ title }}</div>
-  <div class="stat-value">{{ value }}</div>
-  @if (caption) {
-    <div class="stat-desc">{{ caption }}</div>
-  }
-  @if (change) {
-    <div class="stat-desc">
-      @switch (change.type) {
-        @case ('increase') {
-          <span class="text-success"><span class="sr-only">Up </span><span aria-hidden="true">↗&#xFE0E;</span>{{ change.percentage }}%</span>
-        }
-        @case ('decrease') {
-          <span class="text-error"><span class="sr-only">Down </span><span aria-hidden="true">↘&#xFE0E;</span>{{ change.percentage }}%</span>
-        }
-        @default {
-          <span>No change</span>
-        }
+<dt>{{ label }}</dt>
+<dd class="value">{{ figure }}</dd>
+@if (change) {
+  <dd class="change" [class.up]="change.type === 'increase'" [class.down]="change.type === 'decrease'">
+    @switch (change.type) {
+      @case ('increase') {
+        Up {{ percentage }}%
       }
-    </div>
-  }
-</div>
+      @case ('decrease') {
+        Down {{ percentage }}%
+      }
+      @default {
+        No change
+      }
+    }
+  </dd>
+} @else if (caption) {
+  <dd class="change muted">{{ caption }}</dd>
+}

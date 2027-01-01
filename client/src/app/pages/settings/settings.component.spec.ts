@@ -35,6 +35,19 @@ describe('SettingsComponent', () => {
     expect(localStorage.getItem('access_token')).toBe('a2');
     expect(element<HTMLInputElement>(fixture, '#current-password').value).toBe('');
     expect(TestBed.inject(AuthService).user).toBeTruthy();
+    expect(text(fixture)).toContain('Password changed');
+  });
+
+  it('says next to the form why the password was not changed', () => {
+    type(fixture, '#current-password', 'wrong');
+    type(fixture, '#new-password', 'Abcdefg1');
+    type(fixture, '#confirm-password', 'Abcdefg1');
+    button(fixture, 'Change password').click();
+    http.expectOne(`${API}/auth/password`)
+      .flush({ type: 'error', message: 'Current password is incorrect' }, { status: 400, statusText: 'Bad Request' });
+    fixture.detectChanges();
+    expect(element(fixture, 'form [role=alert]').innerText).toContain('Current password is incorrect');
+    expect(element<HTMLInputElement>(fixture, '#new-password').value).toBe('Abcdefg1');
   });
 
   it('deletes the account only with the password', () => {

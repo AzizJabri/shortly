@@ -2,18 +2,21 @@ import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from 
 import { StatsRange } from '../../models/responses/stats-response';
 
 @Component({
-  selector: 'app-range-select',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
+  selector: 'app-range-select',
   template: `
-    <div class="join" role="group" aria-label="Period">
+    <div role="group" aria-label="Period">
       @for (range of ranges; track range) {
-        <button type="button" class="join-item btn btn-sm" [class.btn-primary]="range === days"
-          [attr.aria-pressed]="range === days" (click)="daysChange.emit(range)">
-          {{ range }} days
-        </button>
+        <button type="button" [attr.aria-pressed]="range === days" (click)="daysChange.emit(range)">{{ range }} days</button>
       }
     </div>
+  `,
+  styles: `
+    div { border: 1.5px solid var(--ink); display: inline-flex; }
+    button { background: var(--paper); border: 0; font-size: 0.9375rem; font-weight: 600; min-height: 44px; padding: 0 14px; }
+    button + button { border-left: 1.5px solid var(--ink); }
+    button:hover { background: var(--ground); }
+    button[aria-pressed='true'] { background: var(--tape); }
   `
 })
 export class RangeSelectComponent {

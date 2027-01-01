@@ -1,12 +1,7 @@
 <app-modal [heading]="heading" (closed)="cancelled.emit()">
-  <p class="break-words">{{ message }}</p>
-  <div class="modal-action">
-    <button type="button" class="btn" (click)="cancelled.emit()">Cancel</button>
-    <button type="button" class="btn btn-error" [disabled]="busy" (click)="confirmed.emit()">
-      @if (busy) {
-        <span class="loading loading-spinner"></span>
-      }
-      {{ confirmLabel }}
-    </button>
+  <p class="message">{{ message }}</p>
+  <div class="actions">
+    <button type="button" class="btn btn--line" (click)="cancelled.emit()">Cancel</button>
+    <button type="button" class="btn btn--danger" [disabled]="busy" [attr.aria-busy]="busy" (click)="confirmed.emit()">{{ confirmLabel }}</button>
   </div>
 </app-modal>

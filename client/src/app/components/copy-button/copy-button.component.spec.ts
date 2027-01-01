@@ -18,10 +18,11 @@ describe('CopyButtonComponent', () => {
     tick();
     fixture.detectChanges();
     expect(write).toHaveBeenCalledOnceWith('http://localhost:3000/abc');
-    expect(element(fixture, 'button').textContent).toContain('Copied!');
+    expect(element(fixture, 'button').innerText.trim()).toBe('Copied');
+    expect(element(fixture, 'button').getAttribute('aria-label')).toBe('Copied http://localhost:3000/abc');
     tick(3000);
     fixture.detectChanges();
-    expect(element(fixture, 'button').textContent?.trim()).toBe('Copy');
+    expect(element(fixture, 'button').innerText.trim()).toBe('Copy');
   }));
 
   it('tells the user when the clipboard is not available', async () => {

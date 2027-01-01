@@ -1,0 +1,45 @@
+.code {
+  align-items: center;
+  /* Scanners need plain white around the code. */
+  background: #fff;
+  display: grid;
+  justify-items: start;
+  min-height: min(300px, 75vw);
+
+  img {
+    height: auto;
+    /* The quiet zone of the code is white: pull it out, so that the code itself starts on the zero edge. */
+    margin-left: -8%;
+  }
+}
+
+.skeleton {
+  height: min(240px, 60vw);
+  width: min(240px, 60vw);
+}
+
+.link {
+  align-items: center;
+  border-block: 1px solid var(--rule);
+  display: flex;
+  --btn-sm-x: 8px;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  justify-content: space-between;
+  min-width: 0;
+  padding: var(--s3) 0;
+
+  span {
+    font-size: clamp(0.8125rem, 3.6vw, 1.125rem);
+  }
+}
+
+.actions {
+  display: flex;
+  gap: var(--s3);
+  min-width: 0;
+
+  .btn {
+    flex: 1;
+  }
+}

@@ -1,0 +1,105 @@
+:host {
+  container-type: inline-size;
+  display: block;
+}
+
+.ruler {
+  --unit: calc((100cqw - 6px) / var(--max));
+  height: 38px;
+  overflow: hidden;
+  position: relative;
+}
+
+.ticks {
+  border-block: 2px solid var(--ink);
+  inset: 0;
+  position: absolute;
+
+  &::before,
+  &::after {
+    bottom: 0;
+    content: '';
+    left: 0;
+    position: absolute;
+    right: 0;
+  }
+
+  &::before {
+    background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px calc(var(--major) * var(--unit)));
+    height: 16px;
+  }
+
+  &::after {
+    background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px calc(var(--minor) * var(--unit)));
+    height: 7px;
+  }
+}
+
+/* The scale that waits for the tape. */
+.track {
+  border-top-color: transparent;
+  opacity: 0.22;
+}
+
+.strip {
+  background: var(--tape);
+  clip-path: inset(0 calc(100% - var(--len) * var(--unit)) 0 0);
+  transition: clip-path 0.3s var(--out);
+
+  span {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    left: calc(var(--at) * var(--unit));
+    line-height: 1;
+    padding-left: 5px;
+    position: absolute;
+    top: 5px;
+  }
+}
+
+.hook {
+  background: var(--ink);
+  height: 100%;
+  position: absolute;
+  transform: translateX(calc(var(--len) * var(--unit)));
+  transition: transform 0.3s var(--out);
+  width: 6px;
+}
+
+.saves {
+  .strip {
+    animation: pull-strip 0.55s var(--out);
+  }
+
+  .hook {
+    animation: pull-hook 0.55s var(--out);
+  }
+}
+
+@keyframes pull-strip {
+  from {
+    clip-path: inset(0 calc(100% - var(--from) * var(--unit)) 0 0);
+  }
+}
+
+@keyframes pull-hook {
+  from {
+    transform: translateX(calc(var(--from) * var(--unit)));
+  }
+}
+
+.readout {
+  font-size: var(--t-small);
+  margin-top: 6px;
+
+  b {
+    font-stretch: 125%;
+    font-weight: 800;
+  }
+}
+
+@container (max-width: 560px) {
+  .strip span {
+    display: none;
+  }
+}

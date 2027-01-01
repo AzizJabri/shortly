@@ -1,13 +1,16 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
-/** Same rule as the server: 8+ characters with a lowercase letter, an uppercase letter and a digit. */
+/** Same rules as the server. The labels are listed next to the field before anything is typed. */
+export const PASSWORD_RULES: readonly { label: string; pattern: RegExp }[] = [
+  { label: '8 characters or more', pattern: /^.{8,}$/s },
+  { label: 'A lowercase letter', pattern: /[a-z]/ },
+  { label: 'An uppercase letter', pattern: /[A-Z]/ },
+  { label: 'A digit', pattern: /\d/ }
+];
+
 export function strongPassword(control: AbstractControl<string>): ValidationErrors | null {
   const value = control.value;
-  if (!value) {
-    return null;
-  }
-  const strong = value.length >= 8 && /[a-z]/.test(value) && /[A-Z]/.test(value) && /\d/.test(value);
-  return strong ? null : { weakPassword: true };
+  return !value || PASSWORD_RULES.every(rule => rule.pattern.test(value)) ? null : { weakPassword: true };
 }
 
 /** Group validator: sets `mustMatch` on the group when the two controls differ. */

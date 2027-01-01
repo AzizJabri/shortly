@@ -1,15 +1,47 @@
-<div class="bg-base-200 py-2 px-12 rounded-xl flex flex-col md:flex-row md:items-center md:justify-between">
-  <!-- Long URL -->
-  <a [href]="link.long_url" target="_blank" rel="noopener noreferrer" class="text-base-content hover:underline mb-2 md:mb-0 md:mr-4 flex-1 break-all">
-    {{ link.long_url.substring(0, 50) }}{{ link.long_url.length > 50 ? '...' : '' }}
-  </a>
-
-  <!-- Short URL and Button Container -->
-  <div class="flex flex-col md:flex-row md:items-center md:space-x-4 md:w-auto">
-    <a [href]="shortLink(link.short_url)" class="link-primary mb-2 md:mb-0 md:w-auto md:truncate" target="_blank" rel="noopener">
-      {{ shortLink(link.short_url) }}
-    </a>
-
-    <app-copy-button [text]="shortLink(link.short_url)" buttonClass="btn-sm md:btn-md md:px-5 w-full md:w-auto" />
+<div class="main">
+  <p class="label">
+    @if (refused()) {
+      No new link was made. This is your link for these 24 hours.
+    } @else if (pasted()) {
+      Your short link
+    } @else {
+      Your link for these 24 hours
+    }
+  </p>
+  <div class="line" [style.--em]="em()">
+    <a class="wide" [href]="href()" target="_blank" rel="noopener"><span #shown>{{ text() }}</span></a>
+    <app-copy-button [text]="href()" look="" />
   </div>
+  <div class="goes"><span>Opens</span> <app-destination [url]="link().long_url" /></div>
+</div>
+
+<div class="measure">
+  @if (pasted(); as long) {
+    <app-tape [length]="text().length" [from]="long.length" />
+    @if (long.length <= text().length) {
+      <p class="small">What you pasted had {{ long.length }}, so there was nothing to save this time.</p>
+    }
+  } @else {
+    <div class="hours" aria-hidden="true" [style.--left]="hoursLeft() / 24">
+      <div class="strip">
+        @for (mark of marks; track mark) {
+          <span [style.left.%]="(mark / 24) * 100">{{ mark }}</span>
+        }
+      </div>
+      <div class="hook"></div>
+    </div>
+    <p class="small"><b class="wide">{{ timeLeft() }}</b> left of 24</p>
+  }
+</div>
+
+<div class="after">
+  <p>
+    <b>Stops working on {{ expiresAt() | date: 'EEEE, MMMM d' }} at {{ expiresAt() | date: 'shortTime' }}.</b>
+    You can make the next one then.
+  </p>
+  @if (loggedIn()) {
+    <p>Links you <a routerLink="/links/new">create in your account</a> don't expire.</p>
+  } @else {
+    <p>Need more now? A <a routerLink="/auth/register">free account</a> gives you 5 a day that don't expire.</p>
+  }
 </div>

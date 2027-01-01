@@ -1,9 +1,6 @@
-<dialog #dialog class="modal" [attr.aria-labelledby]="headingId" (close)="closed.emit()">
-  <div class="modal-box">
-    <h3 [id]="headingId" class="text-lg font-bold text-white mb-4">{{ heading }}</h3>
+<dialog #dialog [attr.aria-labelledby]="headingId" (close)="closed.emit()" (click)="onBackdrop($event)">
+  <div class="body">
+    <h2 [id]="headingId">{{ heading }}</h2>
     <ng-content />
   </div>
-  <form method="dialog" class="modal-backdrop">
-    <button tabindex="-1" aria-label="Close">close</button>
-  </form>
 </dialog>

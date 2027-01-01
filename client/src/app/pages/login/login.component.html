@@ -1,49 +1,35 @@
-<div class="flex flex-col items-center justify-center min-h-screen py-8">
-  <div class="breadcrumbs text-sm">
-    <ul>
-      <li><a [routerLink]="['/']">Home</a></li>
-      <li>Login</li>
-    </ul>
+@if (unverifiedEmail) {
+  <h1 appFocusHeading>Verify your email first</h1>
+  <p class="lead">Your password is right, but this address isn't verified yet. Open the link we sent to</p>
+  <p class="address">{{ unverifiedEmail }}</p>
+  <div class="facts">
+    <p>The link works for 12 hours. If you can't find the email, look in your spam folder or send it again.</p>
   </div>
-  <div class="w-full max-w-lg bg-base-200 p-8 rounded-lg shadow-lg">
-    <h1 class="text-3xl font-bold mb-6 text-white text-center">Login</h1>
-    <p class="mb-6">Enter your email below to login to your account.</p>
-    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-      <div class="mb-4">
-        <label class="label" for="email">
-          <span class="text-white">Email</span>
-        </label>
-        <input id="email" type="email" autocomplete="email" placeholder="name@example.com" formControlName="email" class="input input-bordered w-full"
-          [class.input-error]="submitted && form.controls.email.invalid"
-          [attr.aria-invalid]="submitted && form.controls.email.invalid" aria-describedby="email-error" />
-        <app-field-error id="email-error" label="Email" [control]="form.controls.email" [show]="submitted" />
-      </div>
-      <div class="mb-4">
-        <label class="label" for="password">
-          <span class="text-white">Password</span>
-        </label>
-        <input id="password" type="password" autocomplete="current-password" formControlName="password" class="input input-bordered w-full"
-          [class.input-error]="submitted && form.controls.password.invalid"
-          [attr.aria-invalid]="submitted && form.controls.password.invalid" aria-describedby="password-error" />
+  <app-resend-verification [address]="unverifiedEmail" />
+  <p class="next">Verified it? <button type="button" class="btn btn--plain" (click)="unverifiedEmail = ''">Log in</button></p>
+} @else {
+  <h1>Log in</h1>
+  @if (next) {
+    <p class="lead">Log in to open the page you asked for.</p>
+  }
+  <form appFocusInvalid [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" formControlName="email" class="input"
+        [attr.aria-invalid]="submitted && form.controls.email.invalid" aria-describedby="email-error" />
+      <app-field-error id="email-error" label="Email" [control]="form.controls.email" [show]="submitted" />
+    </div>
+    <div>
+      <app-password-field inputId="password" label="Password" autocomplete="current-password" describedBy="password-error"
+        [control]="form.controls.password" [invalid]="submitted && form.controls.password.invalid">
         <app-field-error id="password-error" label="Password" [control]="form.controls.password" [show]="submitted" />
-        <a routerLink="/auth/forgot-password" class="link text-sm mt-2 inline-block">Forgot your password?</a>
-      </div>
-      <div class="flex justify-between items-center mt-6 flex-col">
-        <button type="submit" [disabled]="loading" class="btn btn-primary w-full mb-6">
-          @if (loading) {
-            <span class="loading loading-spinner"></span>
-          }
-          Login
-        </button>
-        <span class="text-white">Don't have an account? <a [routerLink]="['/auth/register']" class="link">Sign up</a>
-        </span>
-      </div>
-    </form>
-    @if (unverifiedEmail) {
-      <section class="mt-6 pt-6 border-t border-base-300">
-        <p class="mb-2">Your email address isn't verified yet. Open the link we sent you, or ask for a new one.</p>
-        <app-resend-verification [initialEmail]="unverifiedEmail" />
-      </section>
+      </app-password-field>
+      <a class="forgot" routerLink="/auth/forgot-password">Forgot your password?</a>
+    </div>
+    @if (error) {
+      <p class="problem" role="alert"><b>{{ error.title }}</b> {{ error.advice }}</p>
     }
-  </div>
-</div>
+    <button type="submit" class="btn" [attr.aria-busy]="loading">Log in</button>
+  </form>
+  <p class="next">No account yet? <a routerLink="/auth/register">Create one</a></p>
+}

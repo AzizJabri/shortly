@@ -1,0 +1,54 @@
+/* What the pages inside the auth layout share: a heading, a lead, a form or a state, and where to go next. */
+:host,
+form {
+  display: grid;
+  gap: var(--s5);
+  justify-items: stretch;
+}
+
+h1 + .lead {
+  margin-top: calc(var(--s3) - var(--s5));
+}
+
+/* The address, large enough to spot a typo in it. */
+.address {
+  border-block: 2px solid var(--ink);
+  font-size: var(--t-2);
+  font-stretch: 75%;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  padding: var(--s4) 0;
+}
+
+.facts {
+  display: grid;
+  gap: var(--s2);
+}
+
+/* Takes no room until there is something to say. */
+.btn + [role='status']:not(:empty) {
+  margin-top: var(--s4);
+}
+
+/* Why the last attempt failed, right above the button. */
+.problem {
+  border-block: 2px solid var(--danger);
+  padding: var(--s3) 0;
+
+  b {
+    color: var(--danger);
+    display: block;
+  }
+}
+
+.next {
+  border-top: 1px solid var(--rule);
+  padding-top: var(--s4);
+
+  a {
+    display: inline-block;
+    font-weight: 600;
+    padding: 10px 0;
+  }
+}

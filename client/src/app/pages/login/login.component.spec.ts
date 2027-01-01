@@ -23,7 +23,7 @@ describe('LoginComponent', () => {
   function submit() {
     type(fixture, '#email', 'jane@example.com');
     type(fixture, '#password', 'old');
-    button(fixture, 'Login').click();
+    button(fixture, 'Log in').click();
     return http.expectOne(`${API}/auth/login`);
   }
 
@@ -31,10 +31,12 @@ describe('LoginComponent', () => {
 
   afterEach(() => localStorage.clear());
 
-  it('requires both fields', () => {
+  it('requires both fields', async () => {
     create();
-    button(fixture, 'Login').click();
+    button(fixture, 'Log in').click();
     fixture.detectChanges();
+    await new Promise(resolve => setTimeout(resolve));
+    expect(document.activeElement).toBe(element(fixture, '#email'));
     http.expectNone(`${API}/auth/login`);
     expect(text(fixture)).toContain('Email is required');
     expect(text(fixture)).toContain('Password is required');
@@ -53,6 +55,24 @@ describe('LoginComponent', () => {
     expect(navigate).toHaveBeenCalledOnceWith('/dashboard');
   });
 
+  it('says why the login page opened instead of the one that was asked for', () => {
+    create({ next: '/settings' });
+    expect(text(fixture)).toContain('Log in to open the page you asked for');
+  });
+
+  it('tells a rate limit and a lost connection from wrong credentials', () => {
+    create();
+    submit().flush(
+      { type: 'error', message: 'Too many requests', code: 'RATE_LIMITED' },
+      { status: 429, statusText: 'Too Many Requests' }
+    );
+    fixture.detectChanges();
+    expect(element(fixture, '[role=alert]').innerText).toContain('Too many failed attempts');
+    submit().error(new ProgressEvent('error'));
+    fixture.detectChanges();
+    expect(element(fixture, '[role=alert]').innerText).toContain('Could not reach the server');
+  });
+
   it('offers a new verification email to unverified users', () => {
     create();
     submit().flush(
@@ -60,20 +80,31 @@ describe('LoginComponent', () => {
       { status: 403, statusText: 'Forbidden' }
     );
     fixture.detectChanges();
-    expect(element<HTMLInputElement>(fixture, '#resend-email').value).toBe('jane@example.com');
-    button(fixture, 'Resend').click();
+    expect(element(fixture, 'h1').innerText).toBe('Verify your email first');
+    expect(element(fixture, '.address').innerText).toBe('jane@example.com');
+    button(fixture, 'Send the email again').click();
     const resend = http.expectOne(`${API}/auth/resend-verification`);
     expect(resend.request.body).toEqual({ email: 'jane@example.com' });
     resend.flush({ type: 'success', message: 'Check your inbox' });
     fixture.detectChanges();
-    expect(text(fixture)).toContain('Check your inbox');
+    expect(text(fixture)).toContain('Another email is on its way');
+
+    button(fixture, 'Log in').click();
+    fixture.detectChanges();
+    expect(element<HTMLInputElement>(fixture, '#email').value).toBe('jane@example.com');
   });
 
-  it('does not offer it for wrong credentials', () => {
+  it('explains wrong credentials next to the button, without offering that email', () => {
     create();
     submit().flush({ type: 'error', message: 'Invalid email or password' }, { status: 400, statusText: 'Bad Request' });
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('app-resend-verification')).toBeNull();
-    expect(button(fixture, 'Login').disabled).toBeFalse();
+    expect(element(fixture, '[role=alert]').innerText).toContain("That email and password don't match");
+
+    // Ready for another try, which clears the message
+    button(fixture, 'Log in').click();
+    fixture.detectChanges();
+    http.expectOne(`${API}/auth/login`);
+    expect(fixture.nativeElement.querySelector('[role=alert]')).toBeNull();
   });
 });

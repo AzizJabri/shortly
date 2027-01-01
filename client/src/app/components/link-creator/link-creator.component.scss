@@ -1,0 +1,63 @@
+:host {
+  display: block;
+}
+
+.result,
+.limit {
+  display: grid;
+  gap: var(--s4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+h2 {
+  outline: none;
+}
+
+.short {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s5);
+
+  a {
+    /* All of it on one line, from 320px up. */
+    font-size: clamp(1.2rem, 6.2vw, 3rem);
+    line-height: 1.1;
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.to {
+  align-items: center;
+  column-gap: var(--s2);
+  display: flex;
+  flex-wrap: wrap;
+
+  app-destination {
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+}
+
+.next {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s5);
+  margin-top: var(--s3);
+
+  a {
+    line-height: 44px;
+  }
+}
+
+@media (max-width: 560px) {
+  .short app-copy-button {
+    flex: 1 0 100%;
+  }
+}

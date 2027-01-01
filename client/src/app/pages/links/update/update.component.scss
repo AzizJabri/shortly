@@ -1,0 +1,43 @@
+:host {
+  display: grid;
+  gap: var(--s6);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* A printed label, next to the fields that can be written in. */
+.fixed {
+  border-block: 2px solid var(--ink);
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s4) 0;
+}
+
+h2 {
+  font-size: 1rem;
+  font-stretch: 100%;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.short {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s5);
+
+  span {
+    font-size: clamp(1.2rem, 4.6vw, 2.25rem);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+}
+
+.state {
+  display: grid;
+  gap: var(--s4);
+  justify-items: start;
+}
+
+.form {
+  height: 360px;
+}

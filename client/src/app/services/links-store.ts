@@ -11,9 +11,13 @@ export class LinksStore implements OnDestroy {
   links: Link[] = [];
   currentPage = 1;
   totalPages = 1;
+  /** Links that match the search, on all pages. */
+  totalLinks = 0;
   limit = 10;
   search = '';
   loading = true;
+  /** At least one answer has arrived, so that an empty list really is empty. */
+  loaded = false;
   error = '';
   deleting = false;
 
@@ -37,7 +41,9 @@ export class LinksStore implements OnDestroy {
         this.links = response.links;
         this.currentPage = response.currentPage;
         this.totalPages = response.totalPages;
+        this.totalLinks = response.totalLinks;
         this.loading = false;
+        this.loaded = true;
       });
   }
 

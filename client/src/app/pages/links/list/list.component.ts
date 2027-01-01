@@ -1,13 +1,12 @@
-import { DatePipe, SlicePipe } from '@angular/common';
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ConfirmDialogComponent } from '../../../components/confirm-dialog/confirm-dialog.component';
-import { CopyButtonComponent } from '../../../components/copy-button/copy-button.component';
+import { LinkRowComponent } from '../../../components/link-row/link-row.component';
 import { PaginationComponent } from '../../../components/pagination/pagination.component';
 import { QrDialogComponent } from '../../../components/qr-dialog/qr-dialog.component';
 import { SearchBoxComponent } from '../../../components/search-box/search-box.component';
+import { UpgradePromptComponent } from '../../../components/upgrade-prompt/upgrade-prompt.component';
 import { errorMessage } from '../../../helpers/error-message';
-import { shortLink } from '../../../helpers/short-link';
 import { Link } from '../../../models/link';
 import { AlertService } from '../../../services/alert.service';
 import { AuthService } from '../../../services/auth.service';
@@ -16,8 +15,8 @@ import { LinksStore } from '../../../services/links-store';
 @Component({
   selector: 'app-list',
   imports: [
-    DatePipe, SlicePipe, RouterLink, ConfirmDialogComponent, CopyButtonComponent,
-    PaginationComponent, QrDialogComponent, SearchBoxComponent
+    RouterLink, ConfirmDialogComponent, LinkRowComponent, PaginationComponent, QrDialogComponent, SearchBoxComponent,
+    UpgradePromptComponent
   ],
   providers: [LinksStore],
   templateUrl: './list.component.html',
@@ -25,7 +24,12 @@ import { LinksStore } from '../../../services/links-store';
   styleUrl: './list.component.scss'
 })
 export class ListComponent {
-  readonly shortLink = shortLink;
+  /** authGuard has loaded the user before this page is created. */
+  readonly isPremium = this.authService.user?.plan === 'premium';
+  /** Lines of the placeholder. */
+  readonly placeholders = Array(6);
+  readonly searchBox = viewChild(SearchBoxComponent);
+
   private readonly selectedIds = new Set<string>();
 
   linksToDelete: Link[] = [];
@@ -33,7 +37,7 @@ export class ListComponent {
 
   constructor(
     public store: LinksStore,
-    public authService: AuthService,
+    private authService: AuthService,
     private alertService: AlertService
   ) {
     this.store.load();
@@ -76,11 +80,26 @@ export class ListComponent {
     this.store.load(page);
   }
 
+  clearSelection(): void {
+    this.selectedIds.clear();
+  }
+
+  /** What the list shows, in words. */
+  get summary(): string {
+    const { totalLinks, search } = this.store;
+    const count = `${totalLinks.toLocaleString('en-US')} ${totalLinks === 1 ? 'link' : 'links'}`;
+    return search ? `${count} with “${search}” in the title` : `${count}, newest first`;
+  }
+
+  deleteLabel(count: number): string {
+    return count === 1 ? 'Delete link' : `Delete ${count} links`;
+  }
+
   get deleteMessage(): string {
     const [first, ...others] = this.linksToDelete;
     return others.length
-      ? `${this.linksToDelete.length} links will stop working and their statistics will be lost.`
-      : `“${first.title}” will stop working and its statistics will be lost.`;
+      ? `These ${this.linksToDelete.length} links will stop working, and their clicks will be lost.`
+      : `“${first.title}” will stop working, and its clicks will be lost.`;
   }
 
   delete(): void {
@@ -89,7 +108,7 @@ export class ListComponent {
       next: () => {
         this.linksToDelete = [];
         this.selectedIds.clear();
-        this.alertService.success(count === 1 ? 'Link deleted successfully' : `${count} links deleted successfully`);
+        this.alertService.success(count === 1 ? 'Link deleted' : `${count} links deleted`);
       },
       error: (error: unknown) => {
         this.linksToDelete = [];

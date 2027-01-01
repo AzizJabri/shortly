@@ -1,68 +1,24 @@
-<div class="navbar bg-base-300">
-  <div class="navbar-start">
-    <label for="sidebar" class="btn btn-square btn-ghost drawer-button lg:hidden">
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        fill="none"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        class="inline-block h-5 w-5 stroke-current">
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M4 6h16M4 12h16M4 18h16"></path>
-      </svg>
-      <span class="sr-only">Toggle the sidebar</span>
-    </label>
-    <a routerLink="/dashboard" class="btn btn-ghost text-2xl md:text-3xl font-bold text-white">Shortly.tn</a>
-  </div>
-  <div class="navbar-center hidden md:flex">
+<header>
+  <app-wordmark link="/dashboard" />
+  <nav aria-label="Main">
+    <a routerLink="/dashboard" routerLinkActive="current" ariaCurrentWhenActive="page">Overview</a>
+    <a routerLink="/links" routerLinkActive="current" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">Links</a>
+    <a routerLink="/plans" routerLinkActive="current" ariaCurrentWhenActive="page">Plans</a>
+    <a routerLink="/settings" routerLinkActive="current" ariaCurrentWhenActive="page">Settings</a>
+    <a class="create" routerLink="/links/new" routerLinkActive="current" ariaCurrentWhenActive="page">New link</a>
+  </nav>
+  <div class="quota">
     @if (authService.user?.plan === 'premium') {
-      <p class="text-xs">You're on the premium plan | <a routerLink="/plans" class="link-primary">View plans</a></p>
-    } @else {
-      @if (statsService.today$ | async; as today) {
-        <div class="flex flex-col">
-          <p class="text-xs">
-            {{ today.links }}{{ today.limit === null ? '' : '/' + today.limit }} links created today ({{ authService.user?.plan }}) |
-            <a routerLink="/plans" class="link-primary">View plans</a>
-          </p>
-          @if (today.limit !== null) {
-            <progress class="progress progress-primary" aria-label="Links created today" [value]="today.links" [max]="today.limit"></progress>
-          }
-        </div>
+      Premium
+    } @else if (statsService.today$ | async; as today) {
+      @if (today.limit !== null) {
+        <span class="meter" role="meter" aria-label="Links created in the last 24 hours" aria-valuemin="0"
+          [attr.aria-valuenow]="today.links" [attr.aria-valuemax]="today.limit">
+          @for (used of slots(today.links, today.limit); track $index) {<i [class.used]="used"></i>}
+        </span>
+        <span>{{ today.links }} of {{ today.limit }} today</span>
       }
     }
   </div>
-  <div class="navbar-end">
-    <a class="btn btn-primary btn-sm md:mx-4" routerLink="/links/new">
-      Create
-      <svg
-        class="w-4 h-4 md:ml-2"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        xmlns="http://www.w3.org/2000/svg">
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-      </svg>
-    </a>
-    <div class="dropdown dropdown-end">
-      <div tabindex="0" role="button" aria-label="Account menu" class="avatar placeholder btn btn-ghost btn-circle md:mx-4 mx-2">
-        <div class="bg-neutral text-neutral-content w-full rounded-full">
-          <span class="text-xs">Hello</span>
-        </div>
-      </div>
-      <ul
-        tabindex="0"
-        class="menu menu-sm dropdown-content bg-base-300 rounded-box z-[1] mt-3 w-52 p-2 shadow">
-        <li><a routerLink="/settings" (click)="closeMenu()">Profile & settings</a></li>
-        <li><button type="button" (click)="logout()" class="text-error">Logout</button></li>
-      </ul>
-    </div>
-  </div>
-</div>
+  <button type="button" class="btn btn--plain logout" (click)="logout()">Log out</button>
+</header>

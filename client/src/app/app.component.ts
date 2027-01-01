@@ -18,7 +18,7 @@ export class AppComponent {
     switchMap(user =>
       user === undefined
         ? timer(3000).pipe(
-            map(() => 'Please wait while our backend is starting...'),
+            map(() => 'Waking the server up. The first visit can take up to a minute.'),
             startWith(''),
             map(text => ({ text }))
           )

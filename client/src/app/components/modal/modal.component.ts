@@ -3,15 +3,15 @@ import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, O
 let nextId = 0;
 
 /**
- * A daisyUI modal that is open for as long as it is rendered:
+ * A modal dialog that is open for as long as it is rendered:
  * `@if (item) { <app-modal heading="..." (closed)="item = undefined">...</app-modal> }`
  * The native dialog traps the focus and closes on Escape.
  */
 @Component({
-  selector: 'app-modal',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
-  templateUrl: './modal.component.html'
+  selector: 'app-modal',
+  templateUrl: './modal.component.html',
+  styleUrl: './modal.component.scss'
 })
 export class ModalComponent implements AfterViewInit, OnDestroy {
   @Input({ required: true }) heading = '';
@@ -24,6 +24,13 @@ export class ModalComponent implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     this.dialog.nativeElement.showModal();
+  }
+
+  /** Everything inside the dialog is in .body, so the dialog itself is only hit on its backdrop. */
+  onBackdrop(event: Event): void {
+    if (event.target === this.dialog.nativeElement) {
+      this.dialog.nativeElement.close();
+    }
   }
 
   ngOnDestroy(): void {

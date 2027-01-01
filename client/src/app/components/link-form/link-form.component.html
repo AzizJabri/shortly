@@ -1,35 +1,25 @@
 <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-  <div class="w-full max-w-lg bg-base-200 p-8 rounded-lg shadow-lg">
-    <h1 class="text-3xl font-bold mb-6 text-white text-center">{{ heading }}</h1>
-    <p class="mb-6">{{ description }}</p>
+  <div class="field">
+    <label for="long_url">{{ longLabel }}</label>
+    <input id="long_url" type="url" inputmode="url" autocomplete="off" placeholder="https://" formControlName="long_url" class="input"
+      [attr.aria-invalid]="submitted && form.controls.long_url.invalid" aria-describedby="long_url-error" (blur)="suggestTitle()" />
+    <app-field-error id="long_url-error" label="The link" [control]="form.controls.long_url" [show]="submitted" />
+    <app-tape [length]="form.controls.long_url.value.trim().length" />
+    @if (link && form.controls.long_url.value.trim() !== link.long_url) {
+      <div class="before"><span>Until you save, it still leads to</span> <app-destination [url]="link.long_url" /></div>
+    }
+  </div>
 
-    <div class="mb-4">
-      <label class="label" for="title">
-        <span class="text-white">Title</span>
-      </label>
-      <input id="title" type="text" placeholder="title" formControlName="title" class="input input-bordered w-full"
-        [class.input-error]="submitted && form.controls.title.invalid"
-        [attr.aria-invalid]="submitted && form.controls.title.invalid" aria-describedby="title-error" />
-      <app-field-error id="title-error" label="Title" [control]="form.controls.title" [show]="submitted" />
-    </div>
+  <div class="field title">
+    <label for="title">Title</label>
+    <p id="title-hint" class="hint">Only you see it. It helps you find the link later.</p>
+    <input id="title" type="text" autocomplete="off" formControlName="title" class="input"
+      [attr.aria-invalid]="submitted && form.controls.title.invalid" aria-describedby="title-hint title-error" />
+    <app-field-error id="title-error" label="Title" [control]="form.controls.title" [show]="submitted" />
+  </div>
 
-    <div class="mb-4">
-      <label class="label" for="long_url">
-        <span class="text-white">URL</span>
-      </label>
-      <input id="long_url" type="url" placeholder="https://example.com" formControlName="long_url" class="input input-bordered w-full"
-        [class.input-error]="submitted && form.controls.long_url.invalid"
-        [attr.aria-invalid]="submitted && form.controls.long_url.invalid" aria-describedby="long_url-error" />
-      <app-field-error id="long_url-error" label="URL" [control]="form.controls.long_url" [show]="submitted" />
-    </div>
-
-    <div class="flex justify-between items-center mt-6 flex-col">
-      <button type="submit" [disabled]="loading" class="btn btn-primary w-full mb-6">
-        @if (loading) {
-          <span class="loading loading-spinner"></span>
-        }
-        {{ submitLabel }}
-      </button>
-    </div>
+  <div class="end">
+    <button type="submit" class="btn" [disabled]="loading" [attr.aria-busy]="loading">{{ submitLabel }}</button>
+    <ng-content />
   </div>
 </form>

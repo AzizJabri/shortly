@@ -1,0 +1,153 @@
+.hero {
+  background: var(--tape);
+  /* The first line of the title runs off the page on purpose. */
+  overflow-x: clip;
+  padding: clamp(4px, 1vw, 12px) var(--edge) clamp(40px, 6vw, 80px);
+  position: relative;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 9.1vw, 5.5rem);
+  line-height: 1;
+
+  span {
+    display: block;
+  }
+
+  .long {
+    font-size: 1.2em;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1;
+    white-space: nowrap;
+
+    span {
+      display: inline;
+    }
+  }
+}
+
+.box {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  margin-top: clamp(20px, 2vw, 28px);
+  max-width: 90rem;
+}
+
+form {
+  border-bottom: 2px solid var(--ink);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+
+  .btn {
+    border-width: 0 0 0 2px;
+    font-size: 1.25rem;
+    font-stretch: 125%;
+    font-weight: 800;
+    min-height: 60px;
+    padding-inline: clamp(24px, 4vw, 56px);
+  }
+}
+
+.paste {
+  display: grid;
+  position: relative;
+
+  label {
+    font-size: var(--t-small);
+    font-weight: 700;
+    left: 20px;
+    position: absolute;
+    top: 12px;
+  }
+
+  input {
+    background: none;
+    border: 0;
+    border-radius: 0;
+    font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+    height: 100%;
+    min-height: 84px;
+    min-width: 0;
+    padding: 32px 20px 8px;
+    width: 100%;
+
+    &::placeholder {
+      color: var(--ink-2);
+      opacity: 1;
+    }
+
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+}
+
+.problem {
+  grid-column: 1 / -1;
+  padding: 0 20px;
+
+  > :not(:empty) {
+    display: block;
+    padding-bottom: 12px;
+  }
+}
+
+app-tape {
+  margin: 14px 20px 12px;
+}
+
+.limit {
+  display: grid;
+  gap: var(--s4);
+  padding: clamp(20px, 3vw, 36px);
+
+  &:focus {
+    outline: 0;
+  }
+}
+
+.actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+}
+
+.rule {
+  font-size: 1.0625rem;
+  margin-top: var(--s4);
+  max-width: 62ch;
+}
+
+@media (max-width: 560px) {
+  form {
+    grid-template-columns: minmax(0, 1fr);
+
+    .btn {
+      border-width: 2px 0 0;
+      min-height: 52px;
+      order: 1;
+    }
+  }
+
+  .paste {
+    label {
+      left: 14px;
+      top: 9px;
+    }
+
+    input {
+      min-height: 70px;
+      padding: 28px 14px 6px;
+    }
+  }
+
+  .problem {
+    padding: 0 14px;
+  }
+
+  app-tape {
+    margin: 12px 14px 10px;
+  }
+}

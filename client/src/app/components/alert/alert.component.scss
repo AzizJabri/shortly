@@ -1,0 +1,64 @@
+.alerts {
+  bottom: var(--s4);
+  display: grid;
+  gap: var(--s2);
+  left: var(--edge);
+  max-width: min(28rem, calc(100vw - 2 * var(--edge)));
+  position: fixed;
+  /* Above the tab bar that the app has on small screens */
+  z-index: 50;
+
+  @media (max-width: 860px) {
+    bottom: 88px;
+  }
+}
+
+.alert {
+  align-items: center;
+  animation: slide 0.3s var(--out);
+  background: var(--ink);
+  border: 2px solid var(--ink);
+  color: var(--paper);
+  display: flex;
+  font-weight: 600;
+  justify-content: space-between;
+  outline: 2px solid var(--paper);
+  padding-left: var(--s4);
+  transition: opacity 0.25s;
+
+  p {
+    overflow-wrap: anywhere;
+    padding: var(--s3) 0;
+  }
+
+  button {
+    background: none;
+    border: 0;
+    display: grid;
+    flex: none;
+    height: 48px;
+    place-items: center;
+    width: 48px;
+  }
+}
+
+.alert-error {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.alert-warning {
+  background: var(--tape);
+  color: var(--ink);
+}
+
+.fade {
+  opacity: 0;
+}
+
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}

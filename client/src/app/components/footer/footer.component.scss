@@ -1,0 +1,30 @@
+footer {
+  align-items: center;
+  background: var(--paper);
+  border-top: 2px solid var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s6);
+  padding: var(--s5) var(--edge);
+}
+
+nav {
+  display: flex;
+  gap: var(--s5);
+}
+
+nav a {
+  align-items: center;
+  display: inline-flex;
+  min-height: 44px;
+}
+
+p {
+  margin-left: auto;
+}
+
+@media (max-width: 560px) {
+  p {
+    margin-left: 0;
+  }
+}

@@ -13,14 +13,13 @@
     "node": ">=24.15 <25"
   },
   "dependencies": {
-    "@angular/animations": "^22.3.4",
     "@angular/common": "^22.3.4",
     "@angular/compiler": "^22.3.4",
     "@angular/core": "^22.3.4",
     "@angular/forms": "^22.3.4",
     "@angular/platform-browser": "^22.3.4",
-    "@angular/platform-browser-dynamic": "^22.3.4",
     "@angular/router": "^22.3.4",
+    "@fontsource-variable/archivo": "^6.0.2",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.1"
@@ -30,8 +29,6 @@
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.4",
     "@types/jasmine": "~5.1.0",
-    "autoprefixer": "^10.4.19",
-    "daisyui": "^4.12.10",
     "istanbul-lib-instrument": "^6.0.3",
     "jasmine-core": "~5.1.0",
     "karma": "~6.4.0",
@@ -39,8 +36,6 @@
     "karma-coverage": "~2.2.0",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
-    "postcss": "^8.4.39",
-    "tailwindcss": "^3.4.4",
     "typescript": "~6.0.3"
   }
 }

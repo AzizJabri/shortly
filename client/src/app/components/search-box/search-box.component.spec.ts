@@ -23,4 +23,20 @@ describe('SearchBoxComponent', () => {
     tick(300);
     expect(searched).toEqual(['ab', 'abc']);
   }));
+
+  it('searches for nothing right away when it is cleared', fakeAsync(() => {
+    const fixture = TestBed.createComponent(SearchBoxComponent);
+    fixture.componentRef.setInput('label', 'Search');
+    fixture.detectChanges();
+    const searched: string[] = [];
+    fixture.componentInstance.searched.subscribe(value => searched.push(value));
+    type(fixture, 'input', 'a');
+    tick(300);
+
+    fixture.componentInstance.clear();
+    expect(element<HTMLInputElement>(fixture, 'input').value).toBe('');
+    expect(searched).toEqual(['a', '']);
+    tick(300);
+    expect(searched).toEqual(['a', '']);
+  }));
 });

@@ -1,0 +1,103 @@
+:host {
+  background: var(--tape);
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow-x: clip;
+  padding: 18px var(--edge) var(--s7);
+}
+
+main {
+  margin-block: auto;
+  padding-top: var(--s5);
+}
+
+h1 {
+  font-size: clamp(1.9rem, 9vw, 7rem);
+  line-height: 1;
+
+  span {
+    display: block;
+  }
+
+  .long {
+    font-stretch: 62%;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+}
+
+/* A scale of 500 from the zero mark to the edge of the screen. The tape stops at 404. */
+.band {
+  background: var(--paper);
+  border-block: 2px solid var(--ink);
+  container-type: inline-size;
+  height: clamp(96px, 13vw, 176px);
+  margin: clamp(24px, 3.5vw, 48px) calc(-1 * var(--edge)) 0 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.strip,
+.hook {
+  bottom: 0;
+  position: absolute;
+  top: 0;
+}
+
+.strip {
+  animation: pull-strip 0.55s var(--out);
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px calc(50 * 100cqw / 500)) 0 100% / 100% 40% no-repeat,
+    repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px calc(10 * 100cqw / 500)) 0 100% / 100% 18% no-repeat,
+    var(--tape);
+  width: calc(404 * 100cqw / 500);
+
+  span {
+    font-size: clamp(0.6875rem, 1.3vw, 1.125rem);
+    font-stretch: 125%;
+    font-weight: 800;
+    left: calc(var(--at) * 100cqw / 500);
+    padding-left: 5px;
+    position: absolute;
+    top: 8px;
+  }
+}
+
+.hook {
+  animation: pull-hook 0.55s var(--out);
+  background: var(--ink);
+  left: calc(404 * 100cqw / 500);
+  width: clamp(8px, 1vw, 14px);
+
+  b {
+    bottom: 6px;
+    font-size: clamp(1rem, 3.6vw, 3rem);
+    font-stretch: 125%;
+    font-weight: 800;
+    left: calc(100% + 8px);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    position: absolute;
+  }
+}
+
+@keyframes pull-strip {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@keyframes pull-hook {
+  from {
+    transform: translateX(calc(-404 * 100cqw / 500));
+  }
+}
+
+.text {
+  display: grid;
+  font-size: 1.0625rem;
+  gap: var(--s4);
+  justify-items: start;
+  margin-top: clamp(24px, 3.5vw, 48px);
+}

@@ -1,0 +1,22 @@
+:host {
+  /* These are work pages: their headings name the page, they don't have to sell it. */
+  --t-1: clamp(1.75rem, 2.6vw, 2.25rem);
+  --t-2: clamp(1.2rem, 1.6vw, 1.375rem);
+  background: var(--ground);
+  display: block;
+  min-height: 100dvh;
+  /* What is wider than the screen on purpose is cut by its edge. */
+  overflow-x: clip;
+}
+
+main {
+  max-width: calc(84rem + 2 * var(--edge));
+  padding: clamp(24px, 3vw, 44px) var(--edge) var(--s9);
+}
+
+/* Room for the tab bar. */
+@media (max-width: 860px) {
+  main {
+    padding-bottom: 128px;
+  }
+}

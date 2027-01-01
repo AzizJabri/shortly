@@ -1,0 +1,39 @@
+.loading {
+  align-content: center;
+  background: var(--tape);
+  display: grid;
+  gap: var(--s5);
+  inset: 0;
+  padding: 0 var(--edge);
+  position: fixed;
+  z-index: 40;
+}
+
+/* Ticks run past while the session loads. */
+.pull {
+  border-block: 2px solid var(--ink);
+  height: 48px;
+  overflow: hidden;
+  position: relative;
+
+  &::before {
+    animation: pull 1.2s linear infinite;
+    background:
+      repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 80px) bottom / 100% 24px no-repeat,
+      repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 16px) bottom / 100% 12px no-repeat;
+    content: '';
+    inset: 0 -80px 0 0;
+    position: absolute;
+  }
+}
+
+p {
+  font-weight: 600;
+  min-height: 1.5em;
+}
+
+@keyframes pull {
+  to {
+    transform: translateX(-80px);
+  }
+}

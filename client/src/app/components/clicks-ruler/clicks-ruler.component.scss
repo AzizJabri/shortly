@@ -1,0 +1,111 @@
+:host {
+  column-gap: var(--s6);
+  display: grid;
+  grid-template-columns: 21rem minmax(0, 1fr);
+}
+
+dl {
+  align-content: start;
+  column-gap: var(--s4);
+  display: grid;
+  grid-auto-rows: 48px;
+  grid-template-columns: auto minmax(4.5rem, auto) minmax(0, 1fr);
+
+  > div {
+    align-content: center;
+  }
+}
+
+/* One measured length per period. Each one runs down to the tape, so its end can be read there. */
+.marks {
+  border-left: 2px solid var(--ink);
+  position: relative;
+
+  i {
+    border-right: 1px solid var(--rule-strong);
+    bottom: 0;
+    left: 0;
+    min-width: 2px;
+    position: absolute;
+    top: calc(var(--row) * 48px + 20px);
+
+    &::before {
+      background: var(--ink);
+      content: '';
+      height: 8px;
+      left: 0;
+      position: absolute;
+      right: -1px;
+      top: 0;
+    }
+  }
+}
+
+.tape {
+  background: var(--tape);
+  border: 2px solid var(--ink);
+  border-right-width: 6px;
+  grid-column: 2;
+  height: 38px;
+  position: relative;
+
+  &::before,
+  &::after {
+    bottom: 0;
+    content: '';
+    left: -2px;
+    position: absolute;
+    right: 0;
+  }
+
+  &::before {
+    background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px var(--major));
+    height: 16px;
+  }
+
+  &::after {
+    background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px var(--minor));
+    height: 7px;
+  }
+
+  span {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1;
+    padding-left: 5px;
+    position: absolute;
+    top: 4px;
+  }
+}
+
+/* The lengths move under their figures, which interrupt the lines on their way down. */
+@media (max-width: 1000px) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  dl {
+    column-gap: var(--s3);
+    grid-area: 1 / 1;
+    grid-auto-rows: 58px;
+    grid-template-columns: auto minmax(3.5rem, auto) minmax(0, 1fr);
+    z-index: 1;
+
+    > div {
+      background: var(--paper);
+      height: 36px;
+    }
+  }
+
+  .marks {
+    grid-area: 1 / 1;
+
+    i {
+      top: calc(var(--row) * 58px + 38px);
+    }
+  }
+
+  .tape {
+    grid-column: 1;
+  }
+}

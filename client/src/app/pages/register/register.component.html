@@ -1,34 +1,38 @@
-<div class="flex flex-col items-center justify-center min-h-screen py-8">
-  <div class="breadcrumbs text-sm">
-    <ul>
-      <li><a [routerLink]="['/']">Home</a></li>
-      <li>Register</li>
-    </ul>
+@if (registeredEmail) {
+  <h1 appFocusHeading>Check your inbox</h1>
+  <p class="lead">Your account is almost ready. Open the link we sent to</p>
+  <p class="address">{{ registeredEmail }}</p>
+  <div class="facts">
+    <p>The link works for 12 hours. If nothing arrives in a few minutes, look in your spam folder, then send it again.</p>
+    <p class="muted">An account that isn't verified is deleted after 24 hours.</p>
   </div>
-  <div class="w-full max-w-lg bg-base-200 p-8 rounded-lg shadow-xl">
-    <h1 class="text-3xl font-bold mb-6 text-white text-center">Register</h1>
-    <p class="mb-6">Enter your details below to create an account.</p>
-    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-      <div class="mb-4">
-        <label class="label" for="email">
-          <span class="text-white">Email</span>
-        </label>
-        <input id="email" type="email" autocomplete="email" placeholder="name@example.com" formControlName="email" class="input input-bordered w-full"
-          [class.input-error]="submitted && form.controls.email.invalid"
-          [attr.aria-invalid]="submitted && form.controls.email.invalid" aria-describedby="email-error" />
-        <app-field-error id="email-error" label="Email" [control]="form.controls.email" [show]="submitted" />
-      </div>
-      <app-new-password-fields [password]="form.controls.password" [confirmPassword]="form.controls.confirmPassword"
-        [mismatch]="form.hasError('mustMatch')" [submitted]="submitted" />
-      <div class="flex justify-between items-center mt-6 flex-col">
-        <button type="submit" [disabled]="loading" class="btn btn-primary w-full mb-6">
-          @if (loading) {
-            <span class="loading loading-spinner"></span>
-          }
-          Register
-        </button>
-        <span class="text-white mb-3 lg:mb-0">Already have an account? <a [routerLink]="['/auth/login']" class="link">Login</a></span>
-      </div>
-    </form>
+  <app-resend-verification [address]="registeredEmail" />
+  <div class="next">
+    <p>Verified it? <a routerLink="/auth/login">Log in</a></p>
+    <p>Typo in the address? <button type="button" class="btn btn--plain" (click)="registeredEmail = ''">Register again</button></p>
   </div>
-</div>
+} @else {
+  <h1>Create an account</h1>
+  <p class="lead">It's free: 5 links every 24 hours, and they don't expire.</p>
+  <form appFocusInvalid [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="field">
+      <label for="email">Email</label>
+      <p id="email-hint" class="hint">We send a link there to verify it.</p>
+      <input id="email" type="email" autocomplete="email" formControlName="email" class="input"
+        [attr.aria-invalid]="submitted && form.controls.email.invalid" aria-describedby="email-hint email-error" />
+      <app-field-error id="email-error" label="Email" [control]="form.controls.email" [show]="submitted" />
+    </div>
+    <app-new-password-fields [password]="form.controls.password" [confirmPassword]="form.controls.confirmPassword"
+      [mismatch]="form.hasError('mustMatch')" [submitted]="submitted" />
+    @if (emailTaken) {
+      <p class="problem" role="alert">
+        <b>This email already has an account.</b>
+        <a routerLink="/auth/login">Log in</a> or <a routerLink="/auth/forgot-password">choose a new password</a>.
+      </p>
+    } @else if (error) {
+      <p class="problem" role="alert"><b>Your account wasn't created.</b> {{ error }}</p>
+    }
+    <button type="submit" class="btn" [attr.aria-busy]="loading">Create account</button>
+  </form>
+  <p class="next">Already have an account? <a routerLink="/auth/login">Log in</a></p>
+}

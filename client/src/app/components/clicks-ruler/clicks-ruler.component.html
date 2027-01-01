@@ -1,0 +1,15 @@
+<dl>
+  @for (period of periods(); track period.label) {
+    <div app-stat [label]="period.label" [value]="period.clicks" [change]="period.change" [caption]="period.caption"></div>
+  }
+</dl>
+<div class="marks" aria-hidden="true">
+  @for (period of periods(); track period.label) {
+    <i [style.--row]="$index" [style.width.%]="period.length"></i>
+  }
+</div>
+<div class="tape" aria-hidden="true" [style.--major.%]="scale().major" [style.--minor.%]="scale().minor">
+  @for (mark of scale().marks; track mark.at) {
+    <span [style.left.%]="mark.at">{{ mark.label }}</span>
+  }
+</div>

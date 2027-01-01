@@ -2,10 +2,15 @@ import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from 
 import { ModalComponent } from '../modal/modal.component';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-confirm-dialog',
   imports: [ModalComponent],
-  changeDetection: ChangeDetectionStrategy.Eager,
-  templateUrl: './confirm-dialog.component.html'
+  templateUrl: './confirm-dialog.component.html',
+  styles: `
+    .message { overflow-wrap: anywhere; }
+    .actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s2); }
+    .btn { flex: 1 0 auto; }
+  `
 })
 export class ConfirmDialogComponent {
   @Input({ required: true }) heading = '';
