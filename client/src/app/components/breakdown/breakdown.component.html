@@ -1,4 +1,4 @@
-<h2>{{ heading }}</h2>
+<h3>{{ heading }}</h3>
 @if (items.length) {
   <table>
     <thead class="sr-only">
@@ -19,6 +19,9 @@
       }
     </tbody>
   </table>
+  @if (hint) {
+    <p class="hint">{{ hint }}</p>
+  }
 } @else {
   <p class="muted">No clicks in this period</p>
 }
