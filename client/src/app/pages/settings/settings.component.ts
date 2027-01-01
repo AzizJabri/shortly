@@ -6,7 +6,9 @@ import { finalize } from 'rxjs';
 import { FieldErrorComponent } from '../../components/field-error/field-error.component';
 import { ModalComponent } from '../../components/modal/modal.component';
 import { NewPasswordFieldsComponent } from '../../components/new-password-fields/new-password-fields.component';
+import { PasswordFieldComponent } from '../../components/password-field/password-field.component';
 import { errorMessage } from '../../helpers/error-message';
+import { FocusInvalidDirective } from '../../helpers/focus-invalid.directive';
 import { mustMatch, strongPassword } from '../../helpers/validators';
 import { AlertService } from '../../services/alert.service';
 import { AuthService } from '../../services/auth.service';
@@ -14,10 +16,12 @@ import { AuthService } from '../../services/auth.service';
 @Component({
   selector: 'app-settings',
   imports: [
-    DatePipe, TitleCasePipe, ReactiveFormsModule, RouterLink, FieldErrorComponent, ModalComponent, NewPasswordFieldsComponent
+    DatePipe, TitleCasePipe, ReactiveFormsModule, RouterLink, FieldErrorComponent, FocusInvalidDirective, ModalComponent,
+    NewPasswordFieldsComponent, PasswordFieldComponent
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
-  templateUrl: './settings.component.html'
+  templateUrl: './settings.component.html',
+  styleUrl: './settings.component.scss'
 })
 export class SettingsComponent {
   readonly user = this.authService.user;
@@ -32,6 +36,8 @@ export class SettingsComponent {
   );
   submitted = false;
   loading = false;
+  changed = false;
+  error = '';
 
   confirmingDelete = false;
   readonly deletePassword = new FormControl('', { nonNullable: true, validators: Validators.required });
@@ -43,11 +49,13 @@ export class SettingsComponent {
 
   changePassword(): void {
     this.submitted = true;
+    this.changed = false;
     if (this.form.invalid || this.loading) {
       return;
     }
     const { currentPassword, password } = this.form.getRawValue();
     this.loading = true;
+    this.error = '';
     // Not cancelled when leaving the page: the new tokens in the response must be stored.
     this.authService
       .changePassword(currentPassword, password)
@@ -56,9 +64,9 @@ export class SettingsComponent {
         next: () => {
           this.submitted = false;
           this.form.reset();
-          this.alertService.success('Password changed successfully');
+          this.changed = true;
         },
-        error: (error: unknown) => this.alertService.error(errorMessage(error))
+        error: (error: unknown) => (this.error = errorMessage(error))
       });
   }
 
@@ -82,7 +90,7 @@ export class SettingsComponent {
       .pipe(finalize(() => (this.deleting = false)))
       .subscribe({
         next: () => {
-          this.alertService.success('Your account has been deleted', { keepAfterRouteChange: true });
+          this.alertService.success('Your account is deleted', { keepAfterRouteChange: true });
           this.router.navigateByUrl('/');
         },
         error: (error: unknown) => (this.deleteError = errorMessage(error))

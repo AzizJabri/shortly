@@ -1,0 +1,108 @@
+:host {
+  display: block;
+  max-width: 68rem;
+}
+
+section {
+  border-top: 2px solid var(--ink);
+  display: grid;
+  gap: var(--s5) var(--s7);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  margin-top: var(--s7);
+  padding-top: var(--s5);
+
+  h2 + p {
+    color: var(--ink-2);
+    margin-top: var(--s3);
+  }
+}
+
+dl > div {
+  border-bottom: 1px solid var(--rule-strong);
+  display: grid;
+  gap: 2px var(--s5);
+  grid-template-columns: 9rem minmax(0, 1fr);
+  padding: var(--s4) 0;
+
+  &:first-child {
+    padding-top: 0;
+  }
+
+  &:last-child {
+    border: 0;
+    padding-bottom: 0;
+  }
+}
+
+dt {
+  color: var(--ink-2);
+}
+
+dd {
+  display: flex;
+  flex-wrap: wrap;
+  font-weight: 700;
+  gap: 0 var(--s5);
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  a {
+    font-weight: 400;
+    margin: -10px 0;
+    padding: 10px 0;
+  }
+}
+
+form {
+  display: grid;
+  gap: var(--s5);
+  max-width: 27rem;
+}
+
+/* What happened, then why. */
+.problem b {
+  display: block;
+}
+
+/* Last, and far from everything that is used every day. */
+.delete {
+  border-color: var(--danger);
+  margin-top: calc(var(--s9) + var(--s7));
+
+  .btn {
+    border-color: var(--danger);
+    color: var(--danger);
+    margin-top: var(--s5);
+
+    &:hover {
+      background: var(--danger);
+      color: var(--paper);
+    }
+  }
+}
+
+.warning {
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+
+  .btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 860px) {
+  section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
