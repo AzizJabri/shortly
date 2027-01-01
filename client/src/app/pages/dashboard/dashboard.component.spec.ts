@@ -17,9 +17,9 @@ describe('DashboardComponent', () => {
 
   const stats = () =>
     Array.from(fixture.nativeElement.querySelectorAll('app-stat') as NodeListOf<HTMLElement>, stat => [
-      stat.querySelector('.stat-title')?.textContent,
-      stat.querySelector('.stat-value')?.textContent,
-      stat.querySelector('.text-success, .text-error')?.textContent
+      stat.querySelector('dt')?.textContent,
+      stat.querySelector('.value')?.textContent,
+      stat.querySelector('.up, .down')?.textContent?.trim()
     ]);
 
   afterEach(() => localStorage.clear());
@@ -38,9 +38,9 @@ describe('DashboardComponent', () => {
     fixture.detectChanges();
     expect(stats()).toEqual([
       ['Total Links Clicks', '400', undefined],
-      ['Clicks in the last 30 days', '30', 'Up ↗\uFE0E30%'],
-      ['Clicks in the last 7 days', '7', 'Down ↘\uFE0E7%'],
-      ['Clicks in the last 24 hours', '1', 'Up ↗\uFE0E24%']
+      ['Clicks in the last 30 days', '30', 'Up 30%'],
+      ['Clicks in the last 7 days', '7', 'Down 7%'],
+      ['Clicks in the last 24 hours', '1', 'Up 24%']
     ]);
   });
 

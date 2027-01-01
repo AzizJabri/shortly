@@ -1,0 +1,17 @@
+:host {
+  background: var(--ground);
+  display: block;
+  min-height: 100dvh;
+}
+
+main {
+  max-width: 84rem;
+  padding: clamp(28px, 4.5vw, 64px) var(--edge) var(--s9);
+}
+
+/* Room for the tab bar. */
+@media (max-width: 860px) {
+  main {
+    padding-bottom: 128px;
+  }
+}

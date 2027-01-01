@@ -3,6 +3,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { httpUrl, notBlank } from '../../helpers/validators';
 import { Link } from '../../models/link';
 import { FieldErrorComponent } from '../field-error/field-error.component';
+import { TapeComponent } from '../tape/tape.component';
 
 export interface LinkFormValue {
   title: string;
@@ -12,12 +13,11 @@ export interface LinkFormValue {
 /** Form shared by the pages that create and edit a link. */
 @Component({
   selector: 'app-link-form',
-  imports: [ReactiveFormsModule, FieldErrorComponent],
-  templateUrl: './link-form.component.html'
+  imports: [ReactiveFormsModule, FieldErrorComponent, TapeComponent],
+  templateUrl: './link-form.component.html',
+  styles: `form { display: grid; gap: var(--s6); } app-tape { margin-top: var(--s1); } .btn { justify-self: start; min-width: 11rem; }`
 })
 export class LinkFormComponent implements OnInit {
-  @Input({ required: true }) heading = '';
-  @Input({ required: true }) description = '';
   @Input({ required: true }) submitLabel = '';
   @Input() link?: Link;
   @Input() loading = false;
@@ -33,6 +33,14 @@ export class LinkFormComponent implements OnInit {
   ngOnInit(): void {
     if (this.link) {
       this.form.setValue({ title: this.link.title, long_url: this.link.long_url });
+    }
+  }
+
+  /** Suggests the site's name as the title, until the user has written one. */
+  suggestTitle(): void {
+    const { title, long_url } = this.form.controls;
+    if (!title.value && title.pristine && long_url.valid) {
+      title.setValue(new URL(long_url.value.trim()).hostname.replace(/^www\./, '').slice(0, 100));
     }
   }
 

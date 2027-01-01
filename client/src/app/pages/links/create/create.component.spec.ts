@@ -22,7 +22,7 @@ describe('CreateComponent', () => {
     fixture.detectChanges();
     http.expectNone(`${API}/links`);
     expect(text(fixture)).toContain('Title is required');
-    expect(text(fixture)).toContain('Invalid URL');
+    expect(text(fixture)).toContain('Enter a full address');
 
     type(fixture, '#title', 'x'.repeat(101));
     fixture.detectChanges();

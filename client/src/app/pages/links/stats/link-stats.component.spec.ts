@@ -38,7 +38,7 @@ describe('LinkStatsComponent', () => {
     expect(text(fixture)).toContain('5 clicks in the last 30 days (50 since it was created)');
     expect(text(fixture)).toContain('<i>x</i>');
     expect(text(fixture)).toContain('No clicks in this period');
-    const bars: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('app-breakdown .bg-info');
+    const bars: NodeListOf<HTMLElement> = fixture.nativeElement.querySelectorAll('app-breakdown .bar');
     expect(Array.from(bars, bar => bar.style.width)).toEqual(['100%', '25%', '100%']);
   });
 

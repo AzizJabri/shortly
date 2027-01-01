@@ -6,7 +6,8 @@ import { FieldErrorComponent } from '../field-error/field-error.component';
 @Component({
   selector: 'app-new-password-fields',
   imports: [ReactiveFormsModule, FieldErrorComponent],
-  templateUrl: './new-password-fields.component.html'
+  templateUrl: './new-password-fields.component.html',
+  styles: `:host { display: grid; gap: var(--s5); }`
 })
 export class NewPasswordFieldsComponent {
   @Input({ required: true }) password!: FormControl<string>;

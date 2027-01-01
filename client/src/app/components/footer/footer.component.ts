@@ -1,11 +1,11 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { WordmarkComponent } from '../wordmark/wordmark.component';
 
 @Component({
   selector: 'app-footer',
-  imports: [],
+  imports: [RouterLink, WordmarkComponent],
   templateUrl: './footer.component.html',
   styleUrl: './footer.component.scss'
 })
-export class FooterComponent {
-  year = new Date().getFullYear()
-}
+export class FooterComponent {}

@@ -7,7 +7,11 @@ import { debounceTime, distinctUntilChanged, merge, Subject } from 'rxjs';
 @Component({
   selector: 'app-search-box',
   imports: [ReactiveFormsModule],
-  templateUrl: './search-box.component.html'
+  template: `
+    <form role="search" (submit)="submit($event)">
+      <input type="search" class="input" [placeholder]="label" [attr.aria-label]="label" [formControl]="control">
+    </form>
+  `
 })
 export class SearchBoxComponent {
   @Input({ required: true }) label = '';

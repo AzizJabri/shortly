@@ -9,7 +9,10 @@ import { FieldErrorComponent } from '../field-error/field-error.component';
 @Component({
   selector: 'app-resend-verification',
   imports: [ReactiveFormsModule, FieldErrorComponent],
-  templateUrl: './resend-verification.component.html'
+  templateUrl: './resend-verification.component.html',
+  styles: `
+    form, [role='status'] { display: grid; gap: var(--s3); }
+  `
 })
 export class ResendVerificationComponent {
   readonly email = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] });

@@ -46,7 +46,7 @@ export class AlertComponent implements OnInit {
       [AlertType.Info]: 'alert-info',
       [AlertType.Warning]: 'alert-warning'
     }[alert.type ?? AlertType.Info];
-    return `alert z-50 transition-opacity ${typeClass} ${alert.fade ? 'opacity-0' : ''}`;
+    return `alert ${typeClass} ${alert.fade ? 'fade' : ''}`;
   }
 
   private add(alert: Alert): void {

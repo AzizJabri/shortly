@@ -13,22 +13,22 @@ describe('StatComponent', () => {
   }
 
   it('shows an increase', () => {
-    expect(render({ type: 'increase', percentage: 20 }).querySelector('.text-success')?.textContent).toBe('Up ↗\uFE0E20%');
+    expect(render({ type: 'increase', percentage: 20 }).querySelector('.up')?.textContent?.trim()).toBe('Up 20%');
   });
 
   it('shows a decrease', () => {
-    expect(render({ type: 'decrease', percentage: 20 }).querySelector('.text-error')?.textContent).toBe('Down ↘\uFE0E20%');
+    expect(render({ type: 'decrease', percentage: 20 }).querySelector('.down')?.textContent?.trim()).toBe('Down 20%');
   });
 
   it('shows no direction without a change', () => {
     const stat = render({ type: 'no change', percentage: 0 });
     expect(stat.textContent).toContain('No change');
-    expect(stat.querySelector('.text-success, .text-error')).toBeNull();
+    expect(stat.querySelector('.up, .down')).toBeNull();
   });
 
   it('shows only the value to free users', () => {
     const stat = render();
-    expect(stat.querySelector('.stat-value')?.textContent).toBe('12');
-    expect(stat.querySelector('.stat-desc')).toBeNull();
+    expect(stat.querySelector('.value')?.textContent).toBe('12');
+    expect(stat.querySelector('.change')).toBeNull();
   });
 });

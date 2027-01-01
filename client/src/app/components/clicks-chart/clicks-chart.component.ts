@@ -3,13 +3,14 @@ import { AfterViewInit, Component, computed, ElementRef, inject, input, OnDestro
 import { ClicksPoint } from '../../models/responses/stats-response';
 
 const HEIGHT = 260;
-const MARGIN = { top: 16, right: 24, bottom: 28, left: 44 };
+const MARGIN = { top: 28, right: 0, bottom: 34, left: 40 };
 
-/** Clicks per day as a line, readable with the pointer, the arrow keys or as a table. */
+/** Clicks per day as columns on a ruler, readable with the pointer, the arrow keys or as a table. */
 @Component({
   selector: 'app-clicks-chart',
   standalone: true,
-  templateUrl: './clicks-chart.component.html'
+  templateUrl: './clicks-chart.component.html',
+  styleUrl: './clicks-chart.component.scss'
 })
 export class ClicksChartComponent implements AfterViewInit, OnDestroy {
   readonly series = input.required<ClicksPoint[]>();
@@ -40,14 +41,16 @@ export class ClicksChartComponent implements AfterViewInit, OnDestroy {
     });
   });
 
+  /** Width of one day. */
+  readonly band = computed(() => (this.right() - MARGIN.left) / Math.max(1, this.series().length));
+  readonly column = computed(() => Math.min(56, Math.max(1.5, this.band() * 0.7)));
+
   readonly points = computed(() => {
-    const series = this.series();
     const top = this.yTicks()[this.yTicks().length - 1].value;
-    const plotWidth = this.right() - MARGIN.left;
-    return series.map((point, i) => ({
+    return this.series().map((point, i) => ({
       ...point,
       label: formatDate(point.date, 'MMM d', 'en-US'),
-      x: MARGIN.left + (series.length > 1 ? (i / (series.length - 1)) * plotWidth : plotWidth / 2),
+      x: MARGIN.left + (i + 0.5) * this.band(),
       y: this.baseline - (point.clicks / top) * (this.baseline - MARGIN.top)
     }));
   });
@@ -55,20 +58,15 @@ export class ClicksChartComponent implements AfterViewInit, OnDestroy {
   /** As many dates as fit, counted from the end so that today is always there. */
   readonly xTicks = computed(() => {
     const points = this.points();
-    const every = Math.max(1, Math.ceil((points.length * 64) / (this.right() - MARGIN.left)));
+    const every = Math.max(1, Math.ceil(60 / this.band()));
     return points.filter((_, i) => (points.length - 1 - i) % every === 0);
   });
 
-  readonly line = computed(() => this.points().map((p, i) => `${i ? 'L' : 'M'}${p.x},${p.y}`).join(''));
-
-  readonly area = computed(() => {
+  readonly peak = computed(() => {
     const points = this.points();
-    return points.length
-      ? `${this.line()}L${points[points.length - 1].x},${this.baseline}L${points[0].x},${this.baseline}Z`
-      : '';
+    const best = points.reduce((max, point) => (point.clicks > max.clicks ? point : max), points[0]);
+    return best?.clicks ? best : undefined;
   });
-
-  readonly last = computed(() => this.points()[this.points().length - 1]);
 
   readonly active = computed(() => {
     const index = this.activeIndex();
@@ -81,9 +79,9 @@ export class ClicksChartComponent implements AfterViewInit, OnDestroy {
       return 'No data';
     }
     const total = points.reduce((sum, point) => sum + point.clicks, 0);
-    const peak = points.reduce((best, point) => (point.clicks > best.clicks ? point : best));
+    const peak = this.peak();
     const range = `Clicks per day from ${points[0].label} to ${points[points.length - 1].label}: ${total} in total`;
-    return total ? `${range}, with a peak of ${peak.clicks} on ${peak.label}` : range;
+    return peak ? `${range}, with a peak of ${peak.clicks} on ${peak.label}` : range;
   });
 
   ngAfterViewInit(): void {
@@ -97,8 +95,7 @@ export class ClicksChartComponent implements AfterViewInit, OnDestroy {
   onPointer(event: PointerEvent): void {
     const count = this.points().length;
     const x = event.clientX - (event.currentTarget as Element).getBoundingClientRect().left;
-    const ratio = (x - MARGIN.left) / (this.right() - MARGIN.left);
-    this.activate(Math.round(ratio * (count - 1)));
+    this.activate(Math.min(count - 1, Math.floor((x - MARGIN.left) / this.band())));
   }
 
   onKey(event: KeyboardEvent): void {

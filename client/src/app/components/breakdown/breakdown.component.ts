@@ -5,7 +5,8 @@ import { BreakdownItem } from '../../models/responses/stats-response';
 @Component({
   selector: 'app-breakdown',
   standalone: true,
-  templateUrl: './breakdown.component.html'
+  templateUrl: './breakdown.component.html',
+  styleUrl: './breakdown.component.scss'
 })
 export class BreakdownComponent {
   @Input({ required: true }) heading = '';

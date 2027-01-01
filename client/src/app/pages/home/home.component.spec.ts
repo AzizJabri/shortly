@@ -23,7 +23,7 @@ describe('HomeComponent', () => {
     button(fixture, 'Shorten it!').click();
     fixture.detectChanges();
     http.expectNone({ method: 'POST', url });
-    expect(text(fixture)).toContain('Invalid URL');
+    expect(text(fixture)).toContain('Enter a full address');
   });
 
   it('adds the new link to the list', () => {

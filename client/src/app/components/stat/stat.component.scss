@@ -1,0 +1,32 @@
+:host {
+  display: block;
+  font-size: var(--t-small);
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
+}
+
+.value {
+  font-size: var(--t-1);
+  font-stretch: 112%;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.change {
+  font-weight: 700;
+}
+
+.up {
+  color: var(--ok);
+}
+
+.down {
+  color: var(--danger);
+}

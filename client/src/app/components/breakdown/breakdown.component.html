@@ -1,7 +1,6 @@
-<h2 class="text-lg font-bold text-white mb-2">{{ heading }}</h2>
+<h2>{{ heading }}</h2>
 @if (items.length) {
-  <table class="w-full table-fixed text-sm">
-    <colgroup><col><col class="w-16"></colgroup>
+  <table>
     <thead class="sr-only">
       <tr>
         <th scope="col">Name</th>
@@ -11,15 +10,15 @@
     <tbody>
       @for (item of items; track item.name) {
         <tr>
-          <th scope="row" class="py-2 pr-4 text-left font-normal">
-            <span class="block truncate" [title]="item.name">{{ item.name || 'Unknown' }}</span>
-            <span class="block h-2 mt-1 rounded-r bg-info" [style.width.%]="width(item)"></span>
+          <th scope="row">
+            <span class="name" [title]="item.name">{{ item.name || 'Unknown' }}</span>
+            <span class="bar" [style.width.%]="width(item)"></span>
           </th>
-          <td class="text-right align-top py-2 tabular-nums">{{ item.clicks }}</td>
+          <td>{{ item.clicks.toLocaleString('en-US') }}</td>
         </tr>
       }
     </tbody>
   </table>
 } @else {
-  <p class="opacity-70">No clicks in this period</p>
+  <p class="muted">No clicks in this period</p>
 }

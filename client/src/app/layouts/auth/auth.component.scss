@@ -1,0 +1,71 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 46rem) minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  padding: 18px var(--edge) var(--s8);
+}
+
+main {
+  margin-top: clamp(32px, 9vh, 104px);
+  max-width: 27rem;
+  width: 100%;
+}
+
+/* One centimetre of this tape is 96px: a long tick, and nine short ones. */
+.tape {
+  background:
+    repeating-linear-gradient(var(--ink) 0 2px, transparent 2px 96px) 0 0 / 56px 100% no-repeat,
+    repeating-linear-gradient(var(--ink) 0 1px, transparent 1px 9.6px) 0 0 / 24px 100% no-repeat,
+    var(--tape);
+  border-left: 2px solid var(--ink);
+  /* As tall as the page, however many numbers there are. */
+  height: 0;
+  min-height: 100%;
+  overflow: hidden;
+}
+
+span {
+  display: block;
+  font-size: 1.5rem;
+  font-stretch: 125%;
+  font-weight: 800;
+  height: 96px;
+  line-height: 1;
+  padding-left: 68px;
+  transform: translateY(85px);
+}
+
+/* Lying flat along the top on small screens. */
+@media (max-width: 860px) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 44px 1fr;
+  }
+
+  .tape {
+    background:
+      repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 80px) 0 100% / 100% 22px no-repeat,
+      repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 8px) 0 100% / 100% 10px no-repeat,
+      var(--tape);
+    border-bottom: 2px solid var(--ink);
+    border-left: 0;
+    display: flex;
+    height: auto;
+    min-height: 0;
+    order: -1;
+    padding-left: 80px;
+  }
+
+  span {
+    flex: 0 0 80px;
+    font-size: 0.8125rem;
+    height: auto;
+    padding: 6px 0 0 6px;
+    transform: none;
+  }
+}

@@ -1,4 +1,11 @@
-<div class="h-screen flex justify-center items-center">
-    <router-outlet></router-outlet>
+<div class="side">
+  <app-wordmark />
+  <main>
+    <router-outlet />
+  </main>
 </div>
-<app-footer></app-footer>
+<div class="tape" aria-hidden="true">
+  @for (mark of marks; track mark) {
+    <span>{{ mark }}</span>
+  }
+</div>

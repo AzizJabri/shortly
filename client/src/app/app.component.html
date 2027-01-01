@@ -1,8 +1,9 @@
-<app-alert class="z-50"></app-alert>
+<app-alert />
 @if (loading$ | async; as loading) {
-  <div class="fixed inset-0 z-40 bg-base-100 flex items-center justify-center flex-col" role="status">
-    <span class="loading loading-ring loading-lg pb-4" aria-label="Loading"></span>
-    <p class="text-gray-500">{{ loading.text }}</p>
+  <div class="loading" role="status">
+    <span class="sr-only">Loading</span>
+    <div class="pull"></div>
+    <p>{{ loading.text }}</p>
   </div>
 }
 <router-outlet />

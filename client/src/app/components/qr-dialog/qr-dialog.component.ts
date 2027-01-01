@@ -1,21 +1,24 @@
 import { Component, DestroyRef, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { errorMessage } from '../../helpers/error-message';
-import { shortLink } from '../../helpers/short-link';
+import { shortLink, shortLinkText } from '../../helpers/short-link';
 import { Link } from '../../models/link';
 import { LinkService } from '../../services/link.service';
+import { CopyButtonComponent } from '../copy-button/copy-button.component';
 import { ModalComponent } from '../modal/modal.component';
 
 @Component({
   selector: 'app-qr-dialog',
-  imports: [ModalComponent],
-  templateUrl: './qr-dialog.component.html'
+  imports: [CopyButtonComponent, ModalComponent],
+  templateUrl: './qr-dialog.component.html',
+  styleUrl: './qr-dialog.component.scss'
 })
 export class QrDialogComponent implements OnInit {
   @Input({ required: true }) link!: Link;
   @Output() closed = new EventEmitter<void>();
 
   readonly shortLink = shortLink;
+  readonly shortLinkText = shortLinkText;
   qrCode = '';
   error = '';
 

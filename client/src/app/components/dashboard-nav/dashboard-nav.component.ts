@@ -1,13 +1,14 @@
 import { AsyncPipe } from '@angular/common';
 import { Component } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AlertService } from '../../services/alert.service';
 import { AuthService } from '../../services/auth.service';
 import { StatsService } from '../../services/stats.service';
+import { WordmarkComponent } from '../wordmark/wordmark.component';
 
 @Component({
   selector: 'app-dashboard-nav',
-  imports: [AsyncPipe, RouterLink],
+  imports: [AsyncPipe, RouterLink, RouterLinkActive, WordmarkComponent],
   templateUrl: './dashboard-nav.component.html',
   styleUrl: './dashboard-nav.component.scss'
 })
@@ -19,16 +20,14 @@ export class DashboardNavComponent {
     private alertService: AlertService
   ) {}
 
-  /** daisyUI dropdowns stay open for as long as something inside them has the focus. */
-  closeMenu(): void {
-    if (document.activeElement instanceof HTMLElement) {
-      document.activeElement.blur();
-    }
+  /** One entry per link of the day, true when it is used. */
+  slots(used: number, limit: number): boolean[] {
+    return Array.from({ length: limit }, (_, i) => i < used);
   }
 
   logout(): void {
     this.authService.logout();
-    this.alertService.success('Logged out successfully', { keepAfterRouteChange: true });
+    this.alertService.success('You are logged out', { keepAfterRouteChange: true });
     this.router.navigate(['/auth/login']);
   }
 }

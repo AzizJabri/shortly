@@ -1,0 +1,23 @@
+@if (selectable) {
+  <label class="check">
+    <input type="checkbox" [checked]="selected" [attr.aria-label]="'Select ' + link.title" (change)="toggled.emit()">
+  </label>
+}
+<div class="main">
+  <div class="short">
+    <a class="wide" [href]="shortLink(link.short_url)" target="_blank" rel="noopener">{{ shortLinkText(link.short_url) }}</a>
+    <app-copy-button [text]="shortLink(link.short_url)" />
+  </div>
+  <h3>{{ link.title }}</h3>
+  <app-destination [url]="link.long_url" />
+</div>
+<p class="clicks"><b>{{ link.totalVisits | number }}</b> {{ link.totalVisits === 1 ? 'click' : 'clicks' }}<br>
+  <span class="muted">since {{ link.createdAt | date: 'MMM d, y' }}</span></p>
+<div class="actions">
+  @if (premium) {
+    <a class="btn btn--plain" [routerLink]="['/links', link.short_url, 'stats']" [attr.aria-label]="'Statistics of ' + link.title">Stats</a>
+    <button type="button" class="btn btn--plain" [attr.aria-label]="'QR code of ' + link.title" (click)="qr.emit()">QR</button>
+  }
+  <a class="btn btn--plain" [routerLink]="['/links/edit', link.short_url]" [attr.aria-label]="'Edit ' + link.title">Edit</a>
+  <button type="button" class="btn btn--plain" [attr.aria-label]="'Delete ' + link.title" (click)="deleted.emit()">Delete</button>
+</div>

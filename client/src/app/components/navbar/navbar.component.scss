@@ -1,0 +1,50 @@
+header {
+  align-items: center;
+  background: var(--tape);
+  column-gap: var(--s5);
+  display: flex;
+  min-height: 80px;
+  padding: var(--s3) var(--edge);
+}
+
+nav,
+.account {
+  align-items: center;
+  column-gap: var(--s5);
+  display: flex;
+}
+
+nav {
+  margin-left: auto;
+}
+
+a:not(.btn) {
+  align-items: center;
+  display: inline-flex;
+  font-weight: 600;
+  min-height: 44px;
+  text-decoration: none;
+
+  &:hover,
+  &.current {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* The two pages move to a second line, nothing hides behind a menu. */
+@media (max-width: 560px) {
+  header {
+    flex-wrap: wrap;
+  }
+
+  .account {
+    margin-left: auto;
+  }
+
+  nav {
+    margin: 0;
+    order: 1;
+    width: 100%;
+  }
+}

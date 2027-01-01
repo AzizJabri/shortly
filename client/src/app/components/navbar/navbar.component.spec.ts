@@ -6,7 +6,7 @@ describe('NavbarComponent', () => {
   function links(): (string | null)[] {
     const fixture = TestBed.createComponent(NavbarComponent);
     fixture.detectChanges();
-    const found: NodeListOf<HTMLAnchorElement> = fixture.nativeElement.querySelectorAll('.navbar-end a');
+    const found: NodeListOf<HTMLAnchorElement> = fixture.nativeElement.querySelectorAll('.account a');
     return Array.from(found, a => a.getAttribute('href'));
   }
 

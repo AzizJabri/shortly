@@ -1,0 +1,110 @@
+header {
+  align-items: center;
+  background: var(--paper);
+  border-bottom: 2px solid var(--ink);
+  display: flex;
+  gap: var(--s5);
+  height: 68px;
+  padding: 0 var(--edge);
+}
+
+nav {
+  align-self: stretch;
+  display: flex;
+
+  a {
+    align-items: center;
+    display: flex;
+    font-weight: 600;
+    padding: 0 var(--s4);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &.current {
+      background: var(--tape);
+    }
+  }
+
+  .create {
+    align-self: center;
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 700;
+    min-height: 44px;
+    order: 1;
+    margin-left: var(--s3);
+
+    &.current {
+      box-shadow: inset 0 -5px var(--tape);
+      background: var(--ink);
+    }
+  }
+}
+
+.quota {
+  align-items: center;
+  display: flex;
+  font-size: var(--t-small);
+  font-weight: 600;
+  gap: 10px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* One segment of tape per link of the day. */
+.meter {
+  border: 1.5px solid var(--ink);
+  display: flex;
+
+  i {
+    height: 14px;
+    width: 13px;
+
+    + i {
+      border-left: 1px solid var(--ink);
+    }
+  }
+
+  .used {
+    background: var(--tape);
+  }
+}
+
+@media (max-width: 860px) {
+  header {
+    height: 60px;
+  }
+
+  .today {
+    display: none;
+  }
+
+  nav {
+    background: var(--paper);
+    border-top: 2px solid var(--ink);
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    height: calc(64px + env(safe-area-inset-bottom));
+    left: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    position: fixed;
+    right: 0;
+    z-index: 30;
+
+    a {
+      font-size: 0.8125rem;
+      justify-content: center;
+      padding: 0 2px;
+    }
+
+    .create {
+      align-self: stretch;
+      margin: 0;
+      order: 0;
+    }
+  }
+}

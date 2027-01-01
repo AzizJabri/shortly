@@ -1,9 +1,9 @@
 import { Component, Input } from '@angular/core';
 import { Change } from '../../models/change';
 
+/** One figure. Put them inside a `dl`. */
 @Component({
   selector: 'app-stat',
-  standalone: true,
   templateUrl: './stat.component.html',
   styleUrl: './stat.component.scss'
 })

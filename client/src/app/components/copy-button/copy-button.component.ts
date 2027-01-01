@@ -3,17 +3,24 @@ import { AlertService } from '../../services/alert.service';
 
 @Component({
   selector: 'app-copy-button',
-  standalone: true,
   template: `
-    <button type="button" class="btn {{ copied ? 'btn-success' : 'btn-primary' }} {{ buttonClass }}"
+    <button type="button" class="btn {{ copied ? 'btn--tape' : look }}"
       [attr.aria-label]="(copied ? 'Copied ' : 'Copy ') + text" (click)="copy()">
-      {{ copied ? 'Copied!' : 'Copy' }}
+      <!-- Both words take up space, so that the button doesn't change size -->
+      <span [class.off]="copied">Copy</span><span [class.off]="!copied">Copied</span>
     </button>
+  `,
+  styles: `
+    :host { display: inline-flex; flex: none; }
+    button { display: inline-grid; flex: 1; }
+    span { grid-area: 1 / 1; }
+    .off { visibility: hidden; }
   `
 })
 export class CopyButtonComponent implements OnDestroy {
   @Input({ required: true }) text = '';
-  @Input() buttonClass = 'btn-sm';
+  /** Button classes used until the text is copied. */
+  @Input() look = 'btn--line btn--sm';
 
   copied = false;
   private timer?: ReturnType<typeof setTimeout>;

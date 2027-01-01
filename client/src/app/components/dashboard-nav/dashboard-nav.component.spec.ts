@@ -19,9 +19,9 @@ describe('DashboardNavComponent', () => {
     fixture.detectChanges();
     TestBed.inject(HttpTestingController).expectOne(`${API}/stats/today`).flush({ type: 'success', links: 2, limit: 5 });
     fixture.detectChanges();
-    expect(element(fixture, '.navbar-center').textContent).toContain('2/5 links created today');
-    expect(element<HTMLProgressElement>(fixture, 'progress').value).toBe(2);
-    expect(element<HTMLProgressElement>(fixture, 'progress').max).toBe(5);
+    expect(element(fixture, '.quota').textContent).toContain('2 of 5 today');
+    expect(element(fixture, '[role=meter]').getAttribute('aria-valuenow')).toBe('2');
+    expect(fixture.nativeElement.querySelectorAll('.meter .used').length).toBe(2);
   });
 
   it('does not ask for the quota of premium users', () => {
@@ -29,7 +29,7 @@ describe('DashboardNavComponent', () => {
     const fixture = TestBed.createComponent(DashboardNavComponent);
     fixture.detectChanges();
     TestBed.inject(HttpTestingController).expectNone(`${API}/stats/today`);
-    expect(element(fixture, '.navbar-center').textContent).toContain('premium plan');
+    expect(element(fixture, '.quota').textContent).toContain('Premium');
   });
 
   it('logs out', () => {
@@ -37,7 +37,7 @@ describe('DashboardNavComponent', () => {
     const navigate = spyOn(TestBed.inject(Router), 'navigate');
     const fixture = TestBed.createComponent(DashboardNavComponent);
     fixture.detectChanges();
-    button(fixture, 'Logout').click();
+    button(fixture, 'Log out').click();
     expect(TestBed.inject(AuthService).user).toBeNull();
     expect(navigate).toHaveBeenCalledWith(['/auth/login']);
   });

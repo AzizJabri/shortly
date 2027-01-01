@@ -1,60 +1,62 @@
-<div data-plot class="relative rounded" tabindex="0" role="group"
+<div data-plot tabindex="0" role="group" class="plot"
   aria-label="Clicks per day, use the left and right arrow keys to read each day"
   (keydown)="onKey($event)" (focus)="activateLast()" (blur)="clear()">
   <svg role="img" [attr.aria-label]="summary()" [attr.width]="width()" [attr.height]="height"
-    class="block touch-pan-y" (pointermove)="onPointer($event)" (pointerdown)="onPointer($event)" (pointerleave)="clear()">
+    (pointermove)="onPointer($event)" (pointerdown)="onPointer($event)" (pointerleave)="clear()">
     <!-- Transparent, so that the whole plot reacts to the pointer -->
     <rect [attr.width]="width()" [attr.height]="height" fill="transparent" />
 
-    <g class="text-base-content text-xs tabular-nums" fill="currentColor" aria-hidden="true">
+    <g aria-hidden="true">
       @for (tick of yTicks(); track tick.value) {
-        <line [attr.x1]="left" [attr.x2]="right()" [attr.y1]="tick.y" [attr.y2]="tick.y" stroke="currentColor" stroke-opacity="0.15" />
-        <text [attr.x]="left - 8" [attr.y]="tick.y" dy="0.32em" text-anchor="end" fill-opacity="0.7">{{ tick.label }}</text>
+        @if (tick.value) {
+          <line class="grid" [attr.x1]="left" [attr.x2]="right()" [attr.y1]="tick.y" [attr.y2]="tick.y" />
+        }
+        <text [attr.x]="left - 10" [attr.y]="tick.y" dy="0.32em" text-anchor="end">{{ tick.label }}</text>
       }
+      @for (point of points(); track point.date) {
+        @if (point.clicks) {
+          <rect class="column" [class.active]="point.date === active()?.date" [attr.x]="point.x - column() / 2" [attr.width]="column()"
+            [attr.y]="point.y" [attr.height]="baseline - point.y" />
+        }
+        <line class="tick" [attr.x1]="point.x" [attr.x2]="point.x" [attr.y1]="baseline" [attr.y2]="baseline + 5" />
+      }
+      <line class="base" [attr.x1]="left" [attr.x2]="right()" [attr.y1]="baseline" [attr.y2]="baseline" />
       @for (tick of xTicks(); track tick.date) {
-        <text [attr.x]="tick.x" [attr.y]="height - 8" text-anchor="middle" fill-opacity="0.7">{{ tick.label }}</text>
+        <line class="tick" [attr.x1]="tick.x" [attr.x2]="tick.x" [attr.y1]="baseline" [attr.y2]="baseline + 11" />
+        <text [attr.x]="tick.x" [attr.y]="height - 6" [attr.text-anchor]="tick.x + 24 > right() ? 'end' : 'middle'"
+          [attr.dx]="tick.x + 24 > right() ? right() - tick.x : 0">{{ tick.label }}</text>
       }
-    </g>
-
-    <g class="text-info" aria-hidden="true">
-      <path [attr.d]="area()" fill="currentColor" fill-opacity="0.1" />
-      <path [attr.d]="line()" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
-      @if (active(); as point) {
-        <line class="text-base-content" [attr.x1]="point.x" [attr.x2]="point.x" y1="16" [attr.y2]="baseline" stroke="currentColor" stroke-opacity="0.4" />
-      }
-      @if (active() || last(); as point) {
-        <circle class="stroke-base-200" [attr.cx]="point.x" [attr.cy]="point.y" r="5" fill="currentColor" stroke-width="2" />
+      @if (!active() && peak(); as point) {
+        <text class="peak" [attr.x]="point.x" [attr.y]="point.y - 8" text-anchor="middle">{{ point.clicks.toLocaleString('en-US') }}</text>
       }
     </g>
   </svg>
 
   <div role="status">
     @if (active(); as point) {
-      <div class="absolute top-0 pointer-events-none bg-base-300 rounded shadow px-3 py-2 text-sm whitespace-nowrap"
-        [style.left.px]="point.x" [style.transform]="point.x > width() / 2 ? 'translateX(calc(-100% - 12px))' : 'translateX(12px)'">
-        <span class="font-bold text-white">{{ point.clicks }} {{ point.clicks === 1 ? 'click' : 'clicks' }}</span>&ngsp;
-        <span class="block opacity-70">{{ point.label }}</span>
-      </div>
+      <p class="tip" [style.left.px]="point.x" [class.before]="point.x > width() / 2">
+        <b>{{ point.clicks }} {{ point.clicks === 1 ? 'click' : 'clicks' }}</b>&ngsp;<span>{{ point.label }}</span>
+      </p>
     }
   </div>
 </div>
 
-<details class="mt-2 text-sm">
-  <summary class="cursor-pointer">Show as a table</summary>
-  <div class="max-h-64 overflow-y-auto mt-2">
-    <table class="table table-xs">
-      <caption class="text-left opacity-70">Days are in UTC</caption>
+<details>
+  <summary>Show as a table</summary>
+  <div class="scroll">
+    <table>
+      <caption>Days are in UTC</caption>
       <thead>
         <tr>
           <th scope="col">Day</th>
-          <th scope="col" class="text-right">Clicks</th>
+          <th scope="col">Clicks</th>
         </tr>
       </thead>
       <tbody>
         @for (point of points(); track point.date) {
           <tr>
             <td>{{ point.label }}</td>
-            <td class="text-right tabular-nums">{{ point.clicks }}</td>
+            <td>{{ point.clicks }}</td>
           </tr>
         }
       </tbody>

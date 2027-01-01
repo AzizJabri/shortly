@@ -60,7 +60,7 @@ const main = async () => {
 
     Object.assign(process.env, {
         NODE_ENV: "memory",
-        PORT: "3000",
+        PORT: process.env.PORT || "3000",
         ATLAS_URI: mongo.getUri("shortly"),
         JWT_SECRET: "only-for-the-in-memory-development-server",
         CLIENT_URL: "http://localhost:4200",
