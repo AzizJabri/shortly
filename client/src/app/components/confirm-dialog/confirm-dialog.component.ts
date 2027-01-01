@@ -9,7 +9,7 @@ import { ModalComponent } from '../modal/modal.component';
   styles: `
     .message { overflow-wrap: anywhere; }
     .actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s2); }
-    .btn { flex: 1; }
+    .btn { flex: 1 0 auto; }
   `
 })
 export class ConfirmDialogComponent {
